@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090b18">
+<link rel="manifest" href="manifest.webmanifest">
+<title>TIMER</title>
+<style>
+:root{--accent:#8b7cff;--bg:#090b18;--panel:rgba(255,255,255,.075);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--accent) 25%,transparent),transparent 42%),var(--bg);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;font-weight:800;letter-spacing:4px}
+main{max-width:560px;margin:auto;padding:8px 18px 100px}.screen{display:none}.screen.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:24px;backdrop-filter:blur(22px);box-shadow:0 15px 45px #0003}
+.eyebrow{font-size:11px;letter-spacing:3px;color:#ffffff91;text-align:center;margin:16px 0 22px}
+.clock{text-align:center;font-size:clamp(48px,13vw,72px);font-weight:300;letter-spacing:1px;color:var(--accent);font-variant-numeric:tabular-nums}
+.sub{text-align:center;color:#ffffffa0;margin-top:12px}
+.center{text-align:center}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+button,select{border:1px solid var(--line);border-radius:16px;background:#20243b;color:white;padding:13px 17px;font:inherit}
+button.primary{background:var(--accent);border-color:transparent;color:#101020;font-weight:700}
+button:active{transform:scale(.97)}nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:#101426ed;backdrop-filter:blur(20px);border-top:1px solid var(--line)}
+nav button{flex:1;max-width:130px;padding:12px 4px;font-size:12px;border:0;background:transparent}nav button.active{background:color-mix(in srgb,var(--accent) 27%,transparent)}
+.bigtime{text-align:center;font-size:clamp(42px,12vw,64px);font-variant-numeric:tabular-nums;color:var(--accent);margin:15px 0}
+.modegrid,.colors{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+.modegrid button.selected{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 25%,#20243b)}
+.colors button{height:58px;border:2px solid #ffffff45}.hint{font-size:12px;color:#ffffff80;text-align:center;line-height:1.5}
+.splash{position:fixed;inset:0;z-index:5;display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 40%,transparent),#090b18 65%);animation:fadeout .7s ease 2s forwards}
+.logo{width:104px;height:104px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;font-size:48px;background:linear-gradient(135deg,#ffffffd9,var(--accent),#ffffff22);box-shadow:0 0 45px color-mix(in srgb,var(--accent) 65%,transparent);animation:pop 1s cubic-bezier(.2,1.5,.4,1)}
+.splash h1{letter-spacing:9px;font-size:34px;margin:0;animation:rise .9s ease both}.splash p{font-size:9px;letter-spacing:2px;color:#ffffff9c}
+@keyframes pop{from{transform:scale(.3) rotate(-35deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes rise{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fadeout{to{opacity:0;visibility:hidden;pointer-events:none}}
+</style>
+</head>
+<body>
+<div class="splash" id="splash"><div><div class="logo">◷</div><h1>TIMER</h1><p>TIME, BEAUTIFULLY MEASURED</p></div></div>
+<header><span>TIMER</span><span style="color:var(--accent)">●</span></header>
+<main>
+<section id="clock" class="screen active"><div class="eyebrow">YOUR LOCAL TIME</div><div class="card"><div class="clock" id="clockText">--:--:--</div><div class="sub" id="dateText"></div></div><p class="center" style="margin-top:28px">Make every moment count.</p><p class="hint">A calm space for your time, focus and routine.</p></section>
+<section id="stopwatch" class="screen"><div class="eyebrow">STOPWATCH</div><div class="card"><div class="bigtime" id="swText">00:00.00</div><div class="actions"><button class="primary" id="swStart">Start</button><button id="swLap">Lap</button><button id="swReset">Reset</button></div></div><ol id="laps"></ol></section>
+<section id="timer" class="screen"><div class="eyebrow">CHOOSE A MODE</div><div class="modegrid" id="modes"></div><div class="card"><div class="bigtime" id="timerText">05:00</div><div class="sub" id="timerState">READY</div><div class="actions"><button class="primary" id="timerStart">Start</button><button id="timerReset">Reset</button></div></div><p class="hint">Keep this page open while a countdown is running.</p></section>
+<section id="themes" class="screen"><div class="eyebrow">MAKE IT YOURS</div><div class="card"><h3>Choose your colour mood</h3><div class="colors" id="colors"></div></div></section>
+</main>
+<nav>
+<button class="active" data-page="clock">◷<br>Clock</button><button data-page="stopwatch">⏱<br>Stopwatch</button><button data-page="timer">⌛<br>Timer</button><button data-page="themes">◈<br>Themes</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+function updateClock(){const d=new Date();$('clockText').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;$('dateText').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric',year:'numeric'});}
+setInterval(updateClock,1000);updateClock();
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.screen').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active')});
+let swStart=0,swElapsed=0,swRun=false,swLoop=null;
+function swFmt(ms){let cs=Math.floor(ms/10)%100,s=Math.floor(ms/1000)%60,m=Math.floor(ms/60000);return `${pad(m)}:${pad(s)}.${pad(cs)}`}
+function swDraw(){$('swText').textContent=swFmt(swElapsed+(swRun?Date.now()-swStart:0))}
+$('swStart').onclick=()=>{swRun=!swRun;if(swRun){swStart=Date.now();swLoop=setInterval(swDraw,30);$('swStart').textContent='Pause'}else{swElapsed+=Date.now()-swStart;clearInterval(swLoop);$('swStart').textContent='Resume'}swDraw()};
+$('swLap').onclick=()=>{if(!swRun)return;let li=document.createElement('li');li.textContent=swFmt(swElapsed+Date.now()-swStart);$('laps').prepend(li)};
+$('swReset').onclick=()=>{swRun=false;swElapsed=0;clearInterval(swLoop);$('swStart').textContent='Start';$('laps').innerHTML='';swDraw()};
+const presets=[['Custom',300],['Walking',900],['Yoga',600],['Meditation',300],['Focus',1500]];
+let duration=300,left=300,timerId=null,running=false;
+function timerDraw(){$('timerText').textContent=`${pad(Math.floor(left/60))}:${pad(left%60)}`;$('timerState').textContent=running?'RUNNING':left===0?'COMPLETED':'READY';$('timerStart').textContent=running?'Pause':'Start'}
+presets.forEach(([name,secs],i)=>{let b=document.createElement('button');b.textContent=`${name} · ${Math.floor(secs/60)} min`;if(i===0)b.classList.add('selected');b.onclick=()=>{clearInterval(timerId);running=false;duration=left=secs;document.querySelectorAll('#modes button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');timerDraw()};$('modes').append(b)});
+$('timerStart').onclick=()=>{if(running){clearInterval(timerId);running=false}else{if(left===0)left=duration;running=true;timerId=setInterval(()=>{left=Math.max(0,left-1);if(left===0){clearInterval(timerId);running=false;if('vibrate'in navigator)navigator.vibrate([200,100,200])}timerDraw()},1000)}timerDraw()};
+$('timerReset').onclick=()=>{clearInterval(timerId);running=false;left=duration;timerDraw()};timerDraw();
+const palette=['#8b7cff','#35c9b5','#ff8a65','#5ca8ff','#e879c7','#e5b94f'];
+palette.forEach(c=>{let b=document.createElement('button');b.style.background=`linear-gradient(135deg,${c},#ffffff33)`;b.setAttribute('aria-label','Choose theme');b.onclick=()=>{document.documentElement.style.setProperty('--accent',c);localStorage.setItem('timerAccent',c)};$('colors').append(b)});
+const saved=localStorage.getItem('timerAccent');if(saved)document.documentElement.style.setProperty('--accent',saved);
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
