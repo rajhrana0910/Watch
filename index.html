@@ -112,5 +112,28 @@ button::before {
   0% { left: -120%; }
   45%, 100% { left: 150%; }
 }
+  button {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(rgba(20,25,50,0.8), rgba(20,25,50,0.8)) padding-box,
+    linear-gradient(120deg, #00e5ff, #a855f7, #ff4fd8, #00e5ff) border-box;
+  background-size: 100% 100%, 300% 300%;
+  animation: rainbowGlass 5s ease infinite;
+  box-shadow:
+    0 0 12px rgba(0,229,255,0.25),
+    0 0 22px rgba(168,85,247,0.18);
+}
+
+@keyframes rainbowGlass {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+button:active {
+  transform: scale(0.92);
+  filter: brightness(1.4);
+  box-shadow: 0 0 30px #a855f7;
+  }
  </style> 
 </body></html>
