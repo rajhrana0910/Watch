@@ -67,4 +67,5 @@ palette.forEach(c=>{let b=document.createElement('button');b.style.background=`l
 const saved=localStorage.getItem('timerAccent');if(saved)document.documentElement.style.setProperty('--accent',saved);
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
+  
 </body></html>
