@@ -20,6 +20,20 @@ button,select{border:1px solid var(--line);border-radius:16px;background:#20243b
 button.primary{background:var(--accent);border-color:transparent;color:#101020;font-weight:700}
 button:active{transform:scale(.97)}nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:#101426ed;backdrop-filter:blur(20px);border-top:1px solid var(--line)}
 nav button{flex:1;max-width:130px;padding:12px 4px;font-size:12px;border:0;background:transparent}nav button.active{background:color-mix(in srgb,var(--accent) 27%,transparent)}
+ nav button.active{
+  background:linear-gradient(120deg,#ff4d6d,#ffb84d,#fff34d,#4dff88,#35c9ff,#a855f7,#ff4d6d);
+  background-size:300% 300%;
+  animation:activeRainbow 4s ease infinite;
+  color:white;
+  border:1px solid rgba(255,255,255,.5);
+  box-shadow:0 0 18px rgba(168,85,247,.4);
+}
+
+@keyframes activeRainbow{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
 .bigtime{text-align:center;font-size:clamp(42px,12vw,64px);font-variant-numeric:tabular-nums;color:var(--accent);margin:15px 0}
 .modegrid,.colors{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
 .modegrid button.selected{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 25%,#20243b)}
