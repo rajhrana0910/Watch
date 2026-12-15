@@ -67,5 +67,22 @@ palette.forEach(c=>{let b=document.createElement('button');b.style.background=`l
 const saved=localStorage.getItem('timerAccent');if(saved)document.documentElement.style.setProperty('--accent',saved);
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
-  
+ <style>
+button {
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: 18px;
+  background: rgba(255,255,255,0.12);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  color: white;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 20px rgba(255,255,255,0.08);
+}
+
+button:active {
+  transform: scale(0.94);
+  background: rgba(255,255,255,0.28);
+  box-shadow: 0 0 25px rgba(120,180,255,0.5);
+}
+ </style> 
 </body></html>
