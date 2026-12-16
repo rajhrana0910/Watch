@@ -76,8 +76,30 @@ function timerDraw(){$('timerText').textContent=`${pad(Math.floor(left/60))}:${p
 presets.forEach(([name,secs],i)=>{let b=document.createElement('button');b.textContent=`${name} · ${Math.floor(secs/60)} min`;if(i===0)b.classList.add('selected');b.onclick=()=>{clearInterval(timerId);running=false;duration=left=secs;document.querySelectorAll('#modes button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');timerDraw()};$('modes').append(b)});
 $('timerStart').onclick=()=>{if(running){clearInterval(timerId);running=false}else{if(left===0)left=duration;running=true;timerId=setInterval(()=>{left=Math.max(0,left-1);if(left===0){clearInterval(timerId);running=false;if('vibrate'in navigator)navigator.vibrate([200,100,200])}timerDraw()},1000)}timerDraw()};
 $('timerReset').onclick=()=>{clearInterval(timerId);running=false;left=duration;timerDraw()};timerDraw();
-const palette=['#8b7cff','#35c9b5','#ff8a65','#5ca8ff','#e879c7','#e5b94f'];
-palette.forEach(c=>{let b=document.createElement('button');b.style.background=`linear-gradient(135deg,${c},#ffffff33)`;b.setAttribute('aria-label','Choose theme');b.onclick=()=>{document.documentElement.style.setProperty('--accent',c);localStorage.setItem('timerAccent',c)};$('colors').append(b)});
+
+const palette = [
+  ['Lavender', '#8b7cff'],
+  ['Teal', '#35c9b5'],
+  ['Coral', '#ff8a65'],
+  ['Sky Blue', '#5ca8ff'],
+  ['Rose', '#e879c7'],
+  ['Golden', '#e5b94f']
+];
+
+palette.forEach(([name, color]) => {
+  let b = document.createElement('button');
+  b.textContent = name;
+  b.style.background = `linear-gradient(135deg, ${color}, #ffffff33)`;
+  b.style.color = 'white';
+  b.style.fontWeight = 'bold';
+  b.setAttribute('aria-label', `Choose ${name} theme`);
+  b.onclick = () => {
+    document.documentElement.style.setProperty('--accent', color);
+    localStorage.setItem('timerAccent', color);
+  };
+  $('colors').append(b);
+});
+ 
 const saved=localStorage.getItem('timerAccent');if(saved)document.documentElement.style.setProperty('--accent',saved);
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
