@@ -65,7 +65,13 @@ function updateClock(){const d=new Date();$('clockText').textContent=`${pad(d.ge
 setInterval(updateClock,1000);updateClock();
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.screen').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active')});
 let swStart=0,swElapsed=0,swRun=false,swLoop=null;
-function swFmt(ms){let cs=Math.floor(ms/10)%100,s=Math.floor(ms/1000)%60,m=Math.floor(ms/60000);return `${pad(m)}:${pad(s)}.${pad(cs)}`}
+function swFmt(ms){
+let totalSeconds=Math.floor(ms/1000);
+let s=totalSeconds%60;
+let m=Math.floor(totalSeconds/60)%60;
+let h=Math.floor(totalSeconds/3600);
+return `${pad(h)}:${pad(m)}:${pad(s)}`;
+}
 function swDraw(){$('swText').textContent=swFmt(swElapsed+(swRun?Date.now()-swStart:0))}
 $('swStart').onclick=()=>{swRun=!swRun;if(swRun){swStart=Date.now();swLoop=setInterval(swDraw,30);$('swStart').textContent='Pause'}else{swElapsed+=Date.now()-swStart;clearInterval(swLoop);$('swStart').textContent='Resume'}swDraw()};
 $('swLap').onclick=()=>{if(!swRun)return;let li=document.createElement('li');li.textContent=swFmt(swElapsed+Date.now()-swStart);$('laps').prepend(li)};
