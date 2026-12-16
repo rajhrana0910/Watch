@@ -104,147 +104,75 @@ const saved=localStorage.getItem('timerAccent');if(saved)document.documentElemen
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
  <style>
-button {
-  border: 1px solid rgba(255,255,255,0.3);
-  border-radius: 18px;
-  background: rgba(255,255,255,0.12);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  color: white;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 20px rgba(255,255,255,0.08);
-}
 
-button:active {
-  transform: scale(0.94);
-  background: rgba(255,255,255,0.28);
-  box-shadow: 0 0 25px rgba(120,180,255,0.5);
-}
-  button {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
+/* CLASSIC AESTHETIC BUTTONS */
+
+button {
+  border: 1px solid var(--accent);
+  border-radius: 16px;
+  background: var(--accent);
+  color: #101020;
+  font: inherit;
+  font-weight: 600;
+  box-shadow: 0 0 12px rgba(255,255,255,0.35);
+  transition: all 0.2s ease;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: none;
 }
 
 button::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: -120%;
-  width: 70%;
-  height: 100%;
-  background: linear-gradient(
-    110deg,
-    transparent,
-    rgba(255,255,255,0.35),
-    transparent
-  );
-  transform: skewX(-20deg);
-  animation: liquidShine 4s infinite;
-  pointer-events: none;
-}
-
-@keyframes liquidShine {
-  0% { left: -120%; }
-  45%, 100% { left: 150%; }
-}
-  button {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(rgba(20,25,50,0.8), rgba(20,25,50,0.8)) padding-box,
-    linear-gradient(120deg, #00e5ff, #a855f7, #ff4fd8, #00e5ff) border-box;
-  background-size: 100% 100%, 300% 300%;
-  animation: rainbowGlass 5s ease infinite;
-  box-shadow:
-    0 0 12px rgba(0,229,255,0.25),
-    0 0 22px rgba(168,85,247,0.18);
-}
-
-@keyframes rainbowGlass {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
+  display: none;
+  animation: none;
 }
 
 button:active {
-  transform: scale(0.92);
-  filter: brightness(1.4);
-  box-shadow: 0 0 30px #a855f7;
-  }
-  
-/* LIQUID GLASS NAVIGATION */
+  transform: scale(0.97);
+  box-shadow: 0 0 16px rgba(255,255,255,0.5);
+}
+
+button.primary {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: #101020;
+}
+
 nav {
-  left: 10px;
-  right: 10px;
-  bottom: calc(8px + env(safe-area-inset-bottom));
-  border: 1px solid rgba(255,255,255,.25);
-  border-radius: 28px;
-  background: rgba(25,30,55,.48);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  box-shadow: 0 8px 35px rgba(0,0,0,.35),
-              inset 0 1px 1px rgba(255,255,255,.2);
-  overflow: hidden;
-  isolation: isolate;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 0;
+  background: #101426;
+  border: 0;
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
 nav::before {
-  content: "";
-  position: absolute;
-  inset: -50%;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    120deg,
-    transparent,
-    rgba(0,229,255,.18),
-    rgba(168,85,247,.2),
-    rgba(255,79,216,.18),
-    transparent
-  );
-  background-size: 300% 300%;
-  animation: liquidFlow 7s ease-in-out infinite;
+  display: none;
+  animation: none;
 }
 
 nav button {
-  position: relative;
-  z-index: 1;
-  border-radius: 20px;
+  background: transparent;
+  border: 1px solid transparent;
   color: white;
-  background: rgba(255,255,255,.06);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  box-shadow: none;
 }
 
 nav button.active {
-  background: linear-gradient(
-    120deg,
-    #ff4d6d,
-    #ffb84d,
-    #fff34d,
-    #4dff88,
-    #35c9ff,
-    #a855f7,
-    #ff4d6d
-  );
-  background-size: 400% 400%;
-  animation: activeRainbowLiquid 5s linear infinite;
-  border: 1px solid rgba(255,255,255,.65);
-  box-shadow: 0 0 22px rgba(168,85,247,.45),
-              inset 0 1px 8px rgba(255,255,255,.4);
+  background: color-mix(in srgb, var(--accent) 25%, #20243b);
+  border: 1px solid var(--accent);
+  color: white;
+  animation: none;
+  box-shadow: 0 0 12px rgba(255,255,255,0.35);
 }
 
-@keyframes liquidFlow {
-  0% { transform: rotate(0deg); background-position: 0% 50%; }
-  50% { transform: rotate(180deg); background-position: 100% 50%; }
-  100% { transform: rotate(360deg); background-position: 0% 50%; }
-}
-
-@keyframes activeRainbowLiquid {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
- }
+.colors button {
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 12px rgba(255,255,255,0.35);
+  }
   
  </style> 
 </body></html>
