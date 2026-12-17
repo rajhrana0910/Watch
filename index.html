@@ -100,7 +100,62 @@ $('timerStart').onclick=()=>{if(running){clearInterval(timerId);running=false}el
 $('timerReset').onclick=()=>{clearInterval(timerId);running=false;left=duration;timerDraw()};timerDraw();
 
 
-  
+  const STUDY_TIME = 40 * 60;
+const BREAK_TIME = 5 * 60;
+
+let studyMode = 'study';
+let studyRemaining = STUDY_TIME;
+let studyRunning = false;
+let studyEndAt = 0;
+let studyLoop = null;
+
+function studyDraw() {
+  let total = Math.ceil(studyRemaining);
+  let m = Math.floor(total / 60);
+  let s = total % 60;
+
+  $('studyText').textContent = `${pad(m)}:${pad(s)}`;
+  $('studyState').textContent =
+    studyRunning ? (studyMode === 'study' ? 'FOCUS MODE' : 'BREAK TIME')
+    : 'PAUSED';
+
+  $('studyStart').textContent = studyRunning ? 'Pause' : 'Start';
+}
+
+function studyTick() {
+  studyRemaining = Math.max(0, Math.ceil((studyEndAt - Date.now()) / 1000));
+
+  if (studyRemaining <= 0) {
+    studyMode = studyMode === 'study' ? 'break' : 'study';
+    studyRemaining = studyMode === 'study' ? STUDY_TIME : BREAK_TIME;
+    studyEndAt = Date.now() + studyRemaining * 1000;
+  }
+
+  studyDraw();
+}
+
+$('studyStart').onclick = () => {
+  if (studyRunning) {
+    studyRemaining = Math.max(0, Math.ceil((studyEndAt - Date.now()) / 1000));
+    studyRunning = false;
+    clearInterval(studyLoop);
+  } else {
+    studyRunning = true;
+    studyEndAt = Date.now() + studyRemaining * 1000;
+    studyLoop = setInterval(studyTick, 250);
+  }
+  studyDraw();
+};
+
+$('studyReset').onclick = () => {
+  clearInterval(studyLoop);
+  studyMode = 'study';
+  studyRemaining = STUDY_TIME;
+  studyRunning = false;
+  studyDraw();
+};
+
+studyDraw();
 const palette = [
   ['Lavender', '#8b7cff'],
   ['Teal', '#35c9b5'],
