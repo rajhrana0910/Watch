@@ -51,7 +51,48 @@ nav button{flex:1;max-width:130px;padding:12px 4px;font-size:12px;border:0;backg
 <header><span>TIMER</span><span style="color:var(--accent)">●</span></header>
 <main>
 <section id="clock" class="screen active"><div class="eyebrow">YOUR LOCAL TIME</div><div class="card"><div class="clock" id="clockText">--:--:--</div><div class="sub" id="dateText"></div></div><p class="center" style="margin-top:28px">Make every moment count.</p><p class="hint">A calm space for your time, focus and routine.</p></section>
-<section id="stopwatch" class="screen"><div class="eyebrow">STOPWATCH</div><div class="card"><div class="bigtime" id="swText">00:00.00</div><div class="actions"><button class="primary" id="swStart">Start</button><button id="swLap">Lap</button><button id="swReset">Reset</button></div></div><ol id="laps"></ol></section>
+
+<section id="stopwatch" class="screen">
+  <div class="eyebrow">STOPWATCH</div>
+
+  <div class="stopwatch-face">
+    <svg id="swDial" viewBox="0 0 320 320">
+      <circle cx="160" cy="160" r="150"
+        fill="#080808" stroke="#444" stroke-width="2"/>
+
+      <g id="swTicks"></g>
+
+      <circle cx="160" cy="160" r="48"
+        fill="none" stroke="#444" stroke-width="2"/>
+
+      <line id="swMinuteHand"
+        x1="160" y1="160" x2="160" y2="75"
+        stroke="white" stroke-width="3"
+        stroke-linecap="round"/>
+
+      <line id="swSecondHand"
+        x1="160" y1="160" x2="160" y2="25"
+        stroke="var(--accent)" stroke-width="2"
+        stroke-linecap="round"/>
+
+      <circle cx="160" cy="160" r="5"
+        fill="var(--accent)"/>
+
+      <text id="swText" x="160" y="215"
+        text-anchor="middle" fill="white"
+        font-size="20">00:00.00</text>
+    </svg>
+  </div>
+
+  <div class="stopwatch-actions">
+    <button id="swLap">Lap</button>
+    <button class="primary" id="swStart">Start</button>
+    <button id="swReset">Reset</button>
+  </div>
+
+  <ol id="laps"></ol>
+</section>
+ 
 <section id="timer" class="screen"><div class="eyebrow">CHOOSE A MODE</div><div class="modegrid" id="modes"></div><div class="card"><div class="bigtime" id="timerText">05:00</div><div class="sub" id="timerState">READY</div><div class="actions"><button class="primary" id="timerStart">Start</button><button id="timerReset">Reset</button></div></div><p class="hint">Keep this page open while a countdown is running.</p></section>
 <section id="study" class="screen">
 <div class="eyebrow">STUDY TIMER</div>
@@ -80,18 +121,82 @@ const pad=n=>String(n).padStart(2,'0');
 function updateClock(){const d=new Date();$('clockText').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;$('dateText').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric',year:'numeric'});}
 setInterval(updateClock,1000);updateClock();
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.screen').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active')});
+
 let swStart=0,swElapsed=0,swRun=false,swLoop=null;
+
 function swFmt(ms){
-let totalSeconds=Math.floor(ms/1000);
-let s=totalSeconds%60;
-let m=Math.floor(totalSeconds/60)%60;
-let h=Math.floor(totalSeconds/3600);
-return `${pad(h)}:${pad(m)}:${pad(s)}`;
+  let total=Math.floor(ms);
+  let m=Math.floor(total/60000);
+  let s=Math.floor(total/1000)%60;
+  let cs=Math.floor(total/10)%100;
+  return `${pad(m)}:${pad(s)}.${pad(cs)}`;
 }
-function swDraw(){$('swText').textContent=swFmt(swElapsed+(swRun?Date.now()-swStart:0))}
-$('swStart').onclick=()=>{swRun=!swRun;if(swRun){swStart=Date.now();swLoop=setInterval(swDraw,30);$('swStart').textContent='Pause'}else{swElapsed+=Date.now()-swStart;clearInterval(swLoop);$('swStart').textContent='Resume'}swDraw()};
-$('swLap').onclick=()=>{if(!swRun)return;let li=document.createElement('li');li.textContent=swFmt(swElapsed+Date.now()-swStart);$('laps').prepend(li)};
-$('swReset').onclick=()=>{swRun=false;swElapsed=0;clearInterval(swLoop);$('swStart').textContent='Start';$('laps').innerHTML='';swDraw()};
+
+function swMakeTicks(){
+  const g=$('swTicks');
+  g.innerHTML='';
+  for(let i=0;i<60;i++){
+    let a=i*Math.PI/30;
+    let major=i%5===0;
+    let r1=major?125:134;
+    let r2=145;
+    let x1=160+Math.sin(a)*r1;
+    let y1=160-Math.cos(a)*r1;
+    let x2=160+Math.sin(a)*r2;
+    let y2=160-Math.cos(a)*r2;
+    let line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',x1);
+    line.setAttribute('y1',y1);
+    line.setAttribute('x2',x2);
+    line.setAttribute('y2',y2);
+    line.setAttribute('stroke',major?'white':'#888');
+    line.setAttribute('stroke-width',major?'3':'1.5');
+    g.append(line);
+  }
+}
+
+function swDraw(){
+  let ms=swElapsed+(swRun?Date.now()-swStart:0);
+  $('swText').textContent=swFmt(ms);
+  let seconds=ms/1000;
+  $('swSecondHand').setAttribute('transform',`rotate(${seconds*6} 160 160)`);
+  $('swMinuteHand').setAttribute('transform',`rotate(${seconds*0.1} 160 160)`);
+}
+
+swMakeTicks();
+swDraw();
+
+$('swStart').onclick=()=>{
+  if(swRun){
+    swElapsed+=Date.now()-swStart;
+    swRun=false;
+    clearInterval(swLoop);
+    $('swStart').textContent='Start';
+  }else{
+    swStart=Date.now();
+    swRun=true;
+    swLoop=setInterval(swDraw,20);
+    $('swStart').textContent='Pause';
+  }
+  swDraw();
+};
+
+$('swLap').onclick=()=>{
+  if(!swRun)return;
+  let li=document.createElement('li');
+  li.textContent=swFmt(swElapsed+Date.now()-swStart);
+  $('laps').prepend(li);
+};
+
+$('swReset').onclick=()=>{
+  swRun=false;
+  swElapsed=0;
+  clearInterval(swLoop);
+  $('swStart').textContent='Start';
+  $('laps').innerHTML='';
+  swDraw();
+};
+ 
 const presets=[['Custom',300],['Walking',900],['Yoga',600],['Meditation',300],['Focus',1500]];
 let duration=300,left=300,timerId=null,running=false;
 function timerDraw(){$('timerText').textContent=`${pad(Math.floor(left/60))}:${pad(left%60)}`;$('timerState').textContent=running?'RUNNING':left===0?'COMPLETED':'READY';$('timerStart').textContent=running?'Pause':'Start'}
@@ -254,6 +359,43 @@ nav button.active {
 .colors button {
   border: 1px solid var(--accent);
   box-shadow: 0 0 12px rgba(255,255,255,0.35);
+  }
+  
+.stopwatch-face {
+  width: 100%;
+  max-width: 340px;
+  margin: 20px auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #252525, #080808 72%);
+  box-shadow: 0 0 30px #000, inset 0 0 25px #5555;
+  padding: 8px;
+}
+
+#swDial {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.stopwatch-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin: 22px 0;
+  flex-wrap: wrap;
+}
+
+.stopwatch-actions button {
+  min-width: 85px;
+  border-radius: 50px;
+}
+
+#laps {
+  color: white;
+  text-align: center;
+  padding-left: 0;
+  list-style-position: inside;
   }
   
  </style> 
