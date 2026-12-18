@@ -2,498 +2,176 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090b18">
-<link rel="manifest" href="manifest.webmanifest">
-<title>TIMER</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6750d8">
+<title>Clock — World Clock</title>
 <style>
-:root{--accent:#8b7cff;--bg:#090b18;--panel:rgba(255,255,255,.075);--line:rgba(255,255,255,.14)}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0%,color-mix(in srgb,var(--accent) 25%,transparent),transparent 42%),var(--bg);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;padding:20px 22px;font-weight:800;letter-spacing:4px}
-main{max-width:560px;margin:auto;padding:8px 18px 100px}.screen{display:none}.screen.active{display:block}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:26px;padding:24px;backdrop-filter:blur(22px);box-shadow:0 15px 45px #0003}
-.eyebrow{font-size:11px;letter-spacing:3px;color:#ffffff91;text-align:center;margin:16px 0 22px}
-.clock{text-align:center;font-size:clamp(48px,13vw,72px);font-weight:300;letter-spacing:1px;color:var(--accent);font-variant-numeric:tabular-nums}
-.sub{text-align:center;color:#ffffffa0;margin-top:12px}
-.center{text-align:center}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:20px 0}
-button,select{border:1px solid var(--line);border-radius:16px;background:#20243b;color:white;padding:13px 17px;font:inherit}
-button.primary{background:var(--accent);border-color:transparent;color:#101020;font-weight:700}
-button:active{transform:scale(.97)}nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;gap:5px;padding:10px 8px calc(10px + env(safe-area-inset-bottom));background:#101426ed;backdrop-filter:blur(20px);border-top:1px solid var(--line)}
-nav button{flex:1;max-width:130px;padding:12px 4px;font-size:12px;border:0;background:transparent}nav button.active{background:color-mix(in srgb,var(--accent) 27%,transparent)}
- nav button.active{
-  background:linear-gradient(120deg,#ff4d6d,#ffb84d,#fff34d,#4dff88,#35c9ff,#a855f7,#ff4d6d);
-  background-size:300% 300%;
-  animation:activeRainbow 4s ease infinite;
-  color:white;
-  border:1px solid rgba(255,255,255,.5);
-  box-shadow:0 0 18px rgba(168,85,247,.4);
-}
-
-@keyframes activeRainbow{
-  0%{background-position:0% 50%}
-  50%{background-position:100% 50%}
-  100%{background-position:0% 50%}
-}
-.bigtime{text-align:center;font-size:clamp(42px,12vw,64px);font-variant-numeric:tabular-nums;color:var(--accent);margin:15px 0}
-.modegrid,.colors{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
-.modegrid button.selected{outline:2px solid var(--accent);background:color-mix(in srgb,var(--accent) 25%,#20243b)}
-.colors button{height:58px;border:2px solid #ffffff45}.hint{font-size:12px;color:#ffffff80;text-align:center;line-height:1.5}
-.splash{position:fixed;inset:0;z-index:5;display:grid;place-content:center;text-align:center;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--accent) 40%,transparent),#090b18 65%);animation:fadeout .7s ease 2s forwards}
-.logo{width:104px;height:104px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;font-size:48px;background:linear-gradient(135deg,#ffffffd9,var(--accent),#ffffff22);box-shadow:0 0 45px color-mix(in srgb,var(--accent) 65%,transparent);animation:pop 1s cubic-bezier(.2,1.5,.4,1)}
-.splash h1{letter-spacing:9px;font-size:34px;margin:0;animation:rise .9s ease both}.splash p{font-size:9px;letter-spacing:2px;color:#ffffff9c}
-@keyframes pop{from{transform:scale(.3) rotate(-35deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
-@keyframes rise{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
-@keyframes fadeout{to{opacity:0;visibility:hidden;pointer-events:none}}
+:root{--accent:#6750d8;--accent-dark:#4934ad;--accent-soft:#eeeaff;--bg:#f5f6fb;--surface:#fff;--ink:#202235;--muted:#777b90;--line:#e8e9f1;--glow:0 5px 18px rgba(255,255,255,.95),0 8px 24px rgba(40,40,70,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.app{max-width:480px;min-height:100vh;margin:auto;background:var(--bg);padding:20px 18px 112px;position:relative;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 2px 18px}
+.brand{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.icon-btn{width:42px;height:42px;border:1.5px solid var(--accent);border-radius:15px;background:var(--surface);color:var(--accent);font-size:20px;box-shadow:var(--glow);display:grid;place-items:center}
+h1{font-size:28px;line-height:1.15;margin:8px 0 5px;text-align:center;letter-spacing:-.04em}
+.subtitle{text-align:center;color:var(--muted);font-size:13px;margin:0 0 22px}
+.clock-card{background:var(--surface);border:1.5px solid var(--accent);border-radius:30px;padding:22px 18px 20px;box-shadow:var(--glow);text-align:center}
+.clock-face{width:min(72vw,278px);height:min(72vw,278px);max-width:278px;max-height:278px;margin:0 auto 18px;border:5px solid var(--accent);border-radius:50%;position:relative;background:radial-gradient(circle at center,#fff 0 3px, #fbfaff 4px 100%);box-shadow:inset 0 0 0 7px var(--accent-soft),0 0 0 5px #fff,0 8px 20px rgba(30,30,60,.08)}
+.number{position:absolute;inset:0;font-weight:750;color:var(--ink);font-size:clamp(16px,4vw,22px)}
+.number span{position:absolute;transform:translate(-50%,-50%)}
+.hand{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:99px;z-index:3}
+.hour{height:26%;width:6px;background:var(--ink);margin-left:-3px}
+.minute{height:36%;width:4px;background:var(--accent);margin-left:-2px}
+.second{height:39%;width:2px;background:var(--accent-dark);margin-left:-1px}
+.pin{position:absolute;width:13px;height:13px;border-radius:50%;background:var(--accent-dark);border:3px solid white;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5}
+.digital{font-size:clamp(29px,8vw,38px);font-weight:800;letter-spacing:.025em;color:var(--accent);font-variant-numeric:tabular-nums}
+.date{font-size:14px;color:var(--muted);margin-top:3px}
+.zone{margin-top:18px;display:inline-flex;align-items:center;gap:7px;background:var(--accent-soft);color:var(--accent-dark);padding:9px 14px;border-radius:99px;font-size:12px;font-weight:750}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:25px 3px 12px;font-size:15px;font-weight:800}
+.section-title small{font-size:11px;color:var(--muted);font-weight:600}
+.quick{display:flex;gap:12px;overflow-x:auto;padding:3px 2px 12px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.quick::-webkit-scrollbar,.theme-strip::-webkit-scrollbar{display:none}
+.quick-item{flex:0 0 108px;scroll-snap-align:start;border:1.5px solid var(--accent);border-radius:20px;background:var(--surface);box-shadow:var(--glow);padding:15px 8px 13px;text-align:center;color:var(--accent-dark);font-weight:750;font-size:12px}
+.quick-item .symbol{display:block;font-size:24px;margin-bottom:7px;color:var(--accent)}
+.bottom-nav{position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(480px,100%);padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:space-around;gap:5px}
+.nav-item{flex:1;min-width:0;border:0;background:transparent;color:var(--muted);padding:8px 2px 6px;border-radius:16px;font-size:10px;font-weight:700}
+.nav-item .nav-icon{display:block;font-size:20px;margin-bottom:4px}
+.nav-item.active{background:var(--accent-soft);color:var(--accent-dark)}
+.nav-item:active,.quick-item:active,.icon-btn:active{transform:scale(.97)}
+.theme-page{display:none}
+.theme-page.show{display:block}
+.theme-intro{color:var(--muted);font-size:13px;text-align:center;margin:0 0 16px}
+.theme-strip{display:flex;gap:12px;overflow-x:auto;padding:10px 3px 18px;scroll-snap-type:x mandatory;scrollbar-width:none}
+.theme-choice{flex:0 0 112px;scroll-snap-align:center;border:1.5px solid var(--swatch);border-radius:22px;background:var(--surface);padding:14px 8px 13px;box-shadow:var(--glow);color:var(--ink);font-weight:750;font-size:12px}
+.swatch{width:42px;height:42px;border-radius:50%;background:var(--swatch);margin:0 auto 10px;border:4px solid white;box-shadow:0 0 0 1px var(--swatch),0 4px 10px rgba(20,20,40,.12)}
+.theme-choice.selected{background:var(--accent-soft);border-color:var(--accent-dark);transform:translateY(-3px)}
+.theme-choice.selected .swatch{box-shadow:0 0 0 3px var(--accent-dark)}
+.hint{text-align:center;color:var(--muted);font-size:12px;margin-top:2px}
+.page-note{margin-top:24px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:15px;color:var(--muted);font-size:12px;line-height:1.5}
+@media(min-width:600px){body{padding:20px 0}.app{min-height:calc(100vh - 40px);border-radius:28px;box-shadow:0 12px 50px rgba(25,25,50,.1)}.bottom-nav{bottom:20px;border-radius:0 0 28px 28px}}
 </style>
 </head>
 <body>
-<div class="splash" id="splash"><div><div class="logo">◷</div><h1>TIMER</h1><p>TIME, BEAUTIFULLY MEASURED</p></div></div>
-<header><span>TIMER</span><span style="color:var(--accent)">●</span></header>
-<main>
-<section id="clock" class="screen active"><div class="eyebrow">YOUR LOCAL TIME</div><div class="card"><div class="clock" id="clockText">--:--:--</div><div class="sub" id="dateText"></div></div><p class="center" style="margin-top:28px">Make every moment count.</p><p class="hint">A calm space for your time, focus and routine.</p></section>
-<div class="eyebrow">DIGITAL CLOCK</div>
- <div class="eyebrow">YOUR LOCAL TIME</div>
-<div class="analog-clock">
-  <svg id="analogDial" viewBox="0 0 300 300">
-    <circle cx="150" cy="150" r="142"
-      fill="#101426" stroke="var(--accent)" stroke-width="4"/>
-    <g id="analogTicks"></g>
-    <g id="analogNumbers" fill="white"
-      text-anchor="middle" font-size="19"></g>
-    <line id="hourHand" x1="150" y1="150" x2="150" y2="85"
-      stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/>
-    <line id="minuteHand" x1="150" y1="150" x2="150" y2="55"
-      stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
-    <line id="secondHand" x1="150" y1="150" x2="150" y2="38"
-      stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
-    <circle cx="150" cy="150" r="6" fill="var(--accent)"/>
-  </svg>
-</div>
+<main class="app">
+  <header class="top">
+    <button class="icon-btn" aria-label="Menu">☰</button>
+    <div class="brand">CLOCK</div>
+    <button class="icon-btn" aria-label="Settings">⚙</button>
+  </header>
 
+  <section id="clockPage">
+    <h1>World Clock</h1>
+    <p class="subtitle">Your time, beautifully in view</p>
+    <div class="clock-card">
+      <div class="clock-face" aria-label="Analog clock">
+        <div class="number" id="numbers"></div>
+        <div class="hand hour" id="hourHand"></div>
+        <div class="hand minute" id="minuteHand"></div>
+        <div class="hand second" id="secondHand"></div>
+        <div class="pin"></div>
+      </div>
+      <div class="digital" id="digital">--:--:--</div>
+      <div class="date" id="date">Loading date…</div>
+      <div class="zone">◷ &nbsp; Local time · Ahmedabad</div>
+    </div>
 
-<div class="card">
-  <div class="clock" id="clockText">--:--:--</div>
-  <div class="sub" id="dateText"></div>
-</div>
+    <div class="section-title"><span>Quick access</span><small>Swipe to explore</small></div>
+    <div class="quick">
+      <div class="quick-item"><span class="symbol">⏱</span>Stopwatch</div>
+      <div class="quick-item"><span class="symbol">⏰</span>Alarm</div>
+      <div class="quick-item"><span class="symbol">▤</span>Study Watch</div>
+      <div class="quick-item"><span class="symbol">🌍</span>World Clock</div>
+    </div>
+    <div class="page-note">More clock tools will be added in a later update. Today's version includes the live analog and digital World Clock plus theme selection.</div>
+  </section>
 
-<p class="center" style="margin-top:28px">
-  Make every moment count.
-</p>
-
-<p class="hint">
-  A calm space for your time, focus and routine.
-</p>
-</section>
- <section id="stopwatch" class="screen">
-  <div class="eyebrow">STOPWATCH</div>
-
-  <div class="stopwatch-face">
-    <svg id="swDial" viewBox="0 0 320 320">
-      <circle cx="160" cy="160" r="150"
-        fill="#080808" stroke="#444" stroke-width="2"/>
-
-      <g id="swTicks"></g>
-
-      <circle cx="160" cy="160" r="48"
-        fill="none" stroke="#444" stroke-width="2"/>
-
-      <line id="swMinuteHand"
-        x1="160" y1="160" x2="160" y2="75"
-        stroke="white" stroke-width="3"
-        stroke-linecap="round"/>
-
-      <line id="swSecondHand"
-        x1="160" y1="160" x2="160" y2="25"
-        stroke="var(--accent)" stroke-width="2"
-        stroke-linecap="round"/>
-
-      <circle cx="160" cy="160" r="5"
-        fill="var(--accent)"/>
-
-      <text id="swText" x="160" y="215"
-        text-anchor="middle" fill="white"
-        font-size="20">00:00.00</text>
-    </svg>
-  </div>
-
-  <div class="stopwatch-actions">
-    <button id="swLap">Lap</button>
-    <button class="primary" id="swStart">Start</button>
-    <button id="swReset">Reset</button>
-  </div>
-
-  <ol id="laps"></ol>
-</section>
- 
-<section id="timer" class="screen"><div class="eyebrow">CHOOSE A MODE</div><div class="modegrid" id="modes"></div><div class="card"><div class="bigtime" id="timerText">05:00</div><div class="sub" id="timerState">READY</div><div class="actions"><button class="primary" id="timerStart">Start</button><button id="timerReset">Reset</button></div></div><p class="hint">Keep this page open while a countdown is running.</p></section>
-<section id="study" class="screen">
-<div class="eyebrow">STUDY TIMER</div>
-<div class="card">
-  <div class="bigtime" id="studyText">40:00</div>
-  <div class="sub" id="studyState">READY</div>
-  <div class="actions">
-    <button class="primary" id="studyStart">Start</button>
-    <button id="studyReset">Reset</button>
-  </div>
-</div>
-<p class="hint">Focus for 40 minutes. Take a 5-minute break.</p>
-</section>
- <section id="themes" class="screen"><div class="eyebrow">MAKE IT YOURS</div><div class="card"><h3>Choose your colour mood</h3><div class="colors" id="colors"></div></div></section>
+  <section id="themePage" class="theme-page">
+    <h1>Choose a theme</h1>
+    <p class="theme-intro">Swipe sideways to explore all 10 colours</p>
+    <div class="theme-strip" id="themeStrip"></div>
+    <p class="hint">← Swipe left or right →</p>
+  </section>
 </main>
-<nav>
-<button class="active" data-page="clock">◷<br>Clock</button>
-<button data-page="stopwatch">⏱<br>Stopwatch</button>
-<button data-page="timer">⌛<br>Timer</button>
-<button data-page="study">📚<br>Study</button>
-<button data-page="themes">◈<br>Themes</button>
+
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button class="nav-item active" data-page="clock"><span class="nav-icon">◷</span>Clock</button>
+  <button class="nav-item" data-page="stopwatch"><span class="nav-icon">⏱</span>Stopwatch</button>
+  <button class="nav-item" data-page="alarm"><span class="nav-icon">⏰</span>Alarm</button>
+  <button class="nav-item" data-page="study"><span class="nav-icon">▤</span>Study</button>
+  <button class="nav-item" data-page="theme"><span class="nav-icon">◉</span>Theme</button>
 </nav>
+
 <script>
-const $=id=>document.getElementById(id);
-const pad=n=>String(n).padStart(2,'0');
-function updateClock(){const d=new Date();$('clockText').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;$('dateText').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric',year:'numeric'});}
-setInterval(updateClock,1000);updateClock();
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.screen').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active')});
-function makeAnalogClock() {
-  const ticks = $('analogTicks');
-  const numbers = $('analogNumbers');
-
-  ticks.innerHTML = '';
-  numbers.innerHTML = '';
-
-  for (let i = 0; i < 60; i++) {
-    const a = i * Math.PI / 30;
-    const major = i % 5 === 0;
-    const r1 = major ? 119 : 128;
-    const r2 = 137;
-
-    const line = document.createElementNS(
-      'http://www.w3.org/2000/svg', 'line'
-    );
-
-    line.setAttribute('x1', 150 + Math.sin(a) * r1);
-    line.setAttribute('y1', 150 - Math.cos(a) * r1);
-    line.setAttribute('x2', 150 + Math.sin(a) * r2);
-    line.setAttribute('y2', 150 - Math.cos(a) * r2);
-    line.setAttribute('stroke', 'var(--accent)');
-    line.setAttribute('stroke-width', major ? 3 : 1.5);
-    ticks.append(line);
-  }
-
-  for (let i = 1; i <= 12; i++) {
-    const a = i * Math.PI / 6;
-    const t = document.createElementNS(
-      'http://www.w3.org/2000/svg', 'text'
-    );
-
-    t.setAttribute('x', 150 + Math.sin(a) * 103);
-    t.setAttribute('y', 150 - Math.cos(a) * 103 + 6);
-    t.textContent = i;
-    numbers.append(t);
-  }
-}
-
-function updateAnalogClock() {
-  const d = new Date();
-  const s = d.getSeconds() + d.getMilliseconds() / 1000;
-  const m = d.getMinutes() + s / 60;
-  const h = (d.getHours() % 12) + m / 60;
-
-  $('secondHand').setAttribute('transform', `rotate(${s * 6} 150 150)`);
-  $('minuteHand').setAttribute('transform', `rotate(${m * 6} 150 150)`);
-  $('hourHand').setAttribute('transform', `rotate(${h * 30} 150 150)`);
-}
-
-makeAnalogClock();
-setInterval(updateAnalogClock, 50);
-updateAnalogClock();
-let swStart=0,swElapsed=0,swRun=false,swLoop=null;
-
-function swFmt(ms){
-  let total=Math.floor(ms);
-  let m=Math.floor(total/60000);
-  let s=Math.floor(total/1000)%60;
-  let cs=Math.floor(total/10)%100;
-  return `${pad(m)}:${pad(s)}.${pad(cs)}`;
-}
-
-function swMakeTicks(){
-  const g=$('swTicks');
-  g.innerHTML='';
-  for(let i=0;i<60;i++){
-    let a=i*Math.PI/30;
-    let major=i%5===0;
-    let r1=major?125:134;
-    let r2=145;
-    let x1=160+Math.sin(a)*r1;
-    let y1=160-Math.cos(a)*r1;
-    let x2=160+Math.sin(a)*r2;
-    let y2=160-Math.cos(a)*r2;
-    let line=document.createElementNS('http://www.w3.org/2000/svg','line');
-    line.setAttribute('x1',x1);
-    line.setAttribute('y1',y1);
-    line.setAttribute('x2',x2);
-    line.setAttribute('y2',y2);
-    line.setAttribute('stroke',major?'white':'#888');
-    line.setAttribute('stroke-width',major?'3':'1.5');
-    g.append(line);
-  }
-}
-
-function swDraw(){
-  let ms=swElapsed+(swRun?Date.now()-swStart:0);
-  $('swText').textContent=swFmt(ms);
-  let seconds=ms/1000;
-  $('swSecondHand').setAttribute('transform',`rotate(${seconds*6} 160 160)`);
-  $('swMinuteHand').setAttribute('transform',`rotate(${seconds*0.1} 160 160)`);
-}
-
-swMakeTicks();
-swDraw();
-
-$('swStart').onclick=()=>{
-  if(swRun){
-    swElapsed+=Date.now()-swStart;
-    swRun=false;
-    clearInterval(swLoop);
-    $('swStart').textContent='Start';
-  }else{
-    swStart=Date.now();
-    swRun=true;
-    swLoop=setInterval(swDraw,20);
-    $('swStart').textContent='Pause';
-  }
-  swDraw();
-};
-
-$('swLap').onclick=()=>{
-  if(!swRun)return;
-  let li=document.createElement('li');
-  li.textContent=swFmt(swElapsed+Date.now()-swStart);
-  $('laps').prepend(li);
-};
-
-$('swReset').onclick=()=>{
-  swRun=false;
-  swElapsed=0;
-  clearInterval(swLoop);
-  $('swStart').textContent='Start';
-  $('laps').innerHTML='';
-  swDraw();
-};
- 
-const presets=[['Custom',300],['Walking',900],['Yoga',600],['Meditation',300],['Focus',1500]];
-let duration=300,left=300,timerId=null,running=false;
-function timerDraw(){$('timerText').textContent=`${pad(Math.floor(left/60))}:${pad(left%60)}`;$('timerState').textContent=running?'RUNNING':left===0?'COMPLETED':'READY';$('timerStart').textContent=running?'Pause':'Start'}
-presets.forEach(([name,secs],i)=>{let b=document.createElement('button');b.textContent=`${name} · ${Math.floor(secs/60)} min`;if(i===0)b.classList.add('selected');b.onclick=()=>{clearInterval(timerId);running=false;duration=left=secs;document.querySelectorAll('#modes button').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');timerDraw()};$('modes').append(b)});
-$('timerStart').onclick=()=>{if(running){clearInterval(timerId);running=false}else{if(left===0)left=duration;running=true;timerId=setInterval(()=>{left=Math.max(0,left-1);if(left===0){clearInterval(timerId);running=false;if('vibrate'in navigator)navigator.vibrate([200,100,200])}timerDraw()},1000)}timerDraw()};
-$('timerReset').onclick=()=>{clearInterval(timerId);running=false;left=duration;timerDraw()};timerDraw();
-
-
-  const STUDY_TIME = 40 * 60;
-const BREAK_TIME = 5 * 60;
-
-let studyMode = 'study';
-let studyRemaining = STUDY_TIME;
-let studyRunning = false;
-let studyEndAt = 0;
-let studyLoop = null;
-
-function studyDraw() {
-  let total = Math.ceil(studyRemaining);
-  let m = Math.floor(total / 60);
-  let s = total % 60;
-
-  $('studyText').textContent = `${pad(m)}:${pad(s)}`;
-  $('studyState').textContent =
-    studyRunning ? (studyMode === 'study' ? 'FOCUS MODE' : 'BREAK TIME')
-    : 'PAUSED';
-
-  $('studyStart').textContent = studyRunning ? 'Pause' : 'Start';
-}
-
-function studyTick() {
-  studyRemaining = Math.max(0, Math.ceil((studyEndAt - Date.now()) / 1000));
-
-  if (studyRemaining <= 0) {
-    studyMode = studyMode === 'study' ? 'break' : 'study';
-    studyRemaining = studyMode === 'study' ? STUDY_TIME : BREAK_TIME;
-    studyEndAt = Date.now() + studyRemaining * 1000;
-  }
-
-  studyDraw();
-}
-
-$('studyStart').onclick = () => {
-  if (studyRunning) {
-    studyRemaining = Math.max(0, Math.ceil((studyEndAt - Date.now()) / 1000));
-    studyRunning = false;
-    clearInterval(studyLoop);
-  } else {
-    studyRunning = true;
-    studyEndAt = Date.now() + studyRemaining * 1000;
-    studyLoop = setInterval(studyTick, 250);
-  }
-  studyDraw();
-};
-
-$('studyReset').onclick = () => {
-  clearInterval(studyLoop);
-  studyMode = 'study';
-  studyRemaining = STUDY_TIME;
-  studyRunning = false;
-  studyDraw();
-};
-
-studyDraw();
-const palette = [
-  ['Lavender', '#8b7cff'],
-  ['Teal', '#35c9b5'],
-  ['Coral', '#ff8a65'],
-  ['Sky Blue', '#5ca8ff'],
-  ['Rose', '#e879c7'],
-  ['Golden', '#e5b94f'],
-  ['White', '#ffffff'],
-  ['Grey', '#808080']
+const themes = [
+  {name:"Violet",main:"#7057d9",dark:"#4f39ad",soft:"#eeeaff"},
+  {name:"Ocean",main:"#2878d7",dark:"#1855a5",soft:"#e7f1ff"},
+  {name:"Cyan",main:"#159eae",dark:"#08717e",soft:"#e2f8fa"},
+  {name:"Emerald",main:"#269b68",dark:"#167148",soft:"#e5f6ed"},
+  {name:"Sunshine",main:"#d5a51c",dark:"#99720b",soft:"#fff7dc"},
+  {name:"Orange",main:"#e47a2c",dark:"#a84e12",soft:"#fff0e4"},
+  {name:"Ruby",main:"#d94d61",dark:"#a72b40",soft:"#ffebef"},
+  {name:"Pink",main:"#d44b9d",dark:"#9e2871",soft:"#ffebf7"},
+  {name:"Rose",main:"#c65c78",dark:"#91364f",soft:"#ffedf1"},
+  {name:"Teal",main:"#238f91",dark:"#146768",soft:"#e4f6f5"}
 ];
- 
-
-palette.forEach(([name, color]) => {
-  let b = document.createElement('button');
-  b.textContent = name;
-  b.style.background = `linear-gradient(135deg, ${color}, #ffffff33)`;
-  b.style.color = color === '#ffffff' ? '#101020' : 'white';
-  b.style.fontWeight = 'bold';
-  b.setAttribute('aria-label', `Choose ${name} theme`);
-  b.onclick = () => {
-    document.documentElement.style.setProperty('--accent', color);
-    localStorage.setItem('timerAccent', color);
-  };
-  $('colors').append(b);
+const root=document.documentElement;
+function applyTheme(t){
+  root.style.setProperty("--accent",t.main);
+  root.style.setProperty("--accent-dark",t.dark);
+  root.style.setProperty("--accent-soft",t.soft);
+  document.querySelectorAll(".theme-choice").forEach(b=>{
+    const chosen=b.dataset.theme===t.name;
+    b.classList.toggle("selected",chosen);
+    b.setAttribute("aria-pressed",String(chosen));
+  });
+}
+const strip=document.getElementById("themeStrip");
+themes.forEach(t=>{
+  const b=document.createElement("button");
+  b.className="theme-choice";b.dataset.theme=t.name;
+  b.style.setProperty("--swatch",t.main);
+  b.innerHTML=`<div class="swatch"></div>${t.name}`;
+  b.addEventListener("click",()=>applyTheme(t));
+  strip.appendChild(b);
 });
- 
-const saved=localStorage.getItem('timerAccent');if(saved)document.documentElement.style.setProperty('--accent',saved);
-if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+applyTheme(themes[0]);
+
+const numbers=document.getElementById("numbers");
+for(let n=1;n<=12;n++){
+  const s=document.createElement("span");
+  const angle=(n*30-90)*Math.PI/180;
+  const radius=42;
+  s.textContent=n;
+  s.style.left=(50+radius*Math.cos(angle))+"%";
+  s.style.top=(50+radius*Math.sin(angle))+"%";
+  numbers.appendChild(s);
+}
+function tick(){
+  const now=new Date(),ms=now.getMilliseconds();
+  const sec=now.getSeconds()+ms/1000;
+  const min=now.getMinutes()+sec/60;
+  const hr=(now.getHours()%12)+min/60;
+  document.getElementById("secondHand").style.transform=`rotate(${sec*6}deg)`;
+  document.getElementById("minuteHand").style.transform=`rotate(${min*6}deg)`;
+  document.getElementById("hourHand").style.transform=`rotate(${hr*30}deg)`;
+  document.getElementById("digital").textContent=new Intl.DateTimeFormat("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(now);
+  document.getElementById("date").textContent=new Intl.DateTimeFormat("en-IN",{weekday:"short",day:"numeric",month:"long",year:"numeric"}).format(now);
+}
+tick();setInterval(tick,50);
+
+const clockPage=document.getElementById("clockPage"),themePage=document.getElementById("themePage");
+document.querySelectorAll(".nav-item").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll(".nav-item").forEach(b=>b.classList.toggle("active",b===btn));
+    const page=btn.dataset.page;
+    if(page==="theme"){
+      clockPage.style.display="none";themePage.classList.add("show");
+    }else{
+      themePage.classList.remove("show");clockPage.style.display="block";
+      if(!["clock","stopwatch","alarm","study"].includes(page))return;
+      if(page!=="clock") alert(page==="study"?"Study Watch will be added in a future update.":page.charAt(0).toUpperCase()+page.slice(1)+" will be added in a future update.");
+    }
+  });
+});
 </script>
- <style>
-
-/* CLASSIC AESTHETIC BUTTONS */
-
-button {
-  border: 1px solid var(--accent);
-  border-radius: 16px;
-  background: var(--accent);
-  color: #101020;
-  font: inherit;
-  font-weight: 600;
-  box-shadow: 0 0 12px rgba(255,255,255,0.35);
-  transition: all 0.2s ease;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  animation: none;
-}
-
-button::before {
-  display: none;
-  animation: none;
-}
-
-button:active {
-  transform: scale(0.97);
-  box-shadow: 0 0 16px rgba(255,255,255,0.5);
-}
-
-button.primary {
-  background: var(--accent);
-  border: 1px solid var(--accent);
-  color: #101020;
-}
-
-nav {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  border-radius: 0;
-  background: #101426;
-  border: 0;
-  border-top: 1px solid var(--line);
-  box-shadow: none;
-  backdrop-filter: none;
-}
-
-nav::before {
-  display: none;
-  animation: none;
-}
-
-nav button {
-  background: transparent;
-  border: 1px solid transparent;
-  color: white;
-  box-shadow: none;
-}
-
-nav button.active {
-  background: color-mix(in srgb, var(--accent) 25%, #20243b);
-  border: 1px solid var(--accent);
-  color: white;
-  animation: none;
-  box-shadow: 0 0 12px rgba(255,255,255,0.35);
-}
-
-.colors button {
-  border: 1px solid var(--accent);
-  box-shadow: 0 0 12px rgba(255,255,255,0.35);
-  }
-  
-.stopwatch-face {
-  width: 100%;
-  max-width: 340px;
-  margin: 20px auto;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle, #252525, #080808 72%);
-  box-shadow: 0 0 30px #000, inset 0 0 25px #5555;
-  padding: 8px;
-}
-
-#swDial {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-.stopwatch-actions {
-  display: flex;
-  justify-content: center;
-  gap: 12px;
-  margin: 22px 0;
-  flex-wrap: wrap;
-}
-
-.stopwatch-actions button {
-  min-width: 85px;
-  border-radius: 50px;
-}
-
-#laps {
-  color: white;
-  text-align: center;
-  padding-left: 0;
-  list-style-position: inside;
-  }
-  .analog-clock {
-  width: min(85vw, 320px);
-  aspect-ratio: 1;
-  margin: 20px auto 30px;
-  border-radius: 50%;
-  background: radial-gradient(circle, #252b40, #090b18);
-  box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 35%, transparent);
-}
-
-#analogDial {
-  width: 100%;
-  height: 100%;
-  display: block;
-  }
- </style> 
-</body></html>
+</body>
+</html>
