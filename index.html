@@ -51,8 +51,39 @@ nav button{flex:1;max-width:130px;padding:12px 4px;font-size:12px;border:0;backg
 <header><span>TIMER</span><span style="color:var(--accent)">●</span></header>
 <main>
 <section id="clock" class="screen active"><div class="eyebrow">YOUR LOCAL TIME</div><div class="card"><div class="clock" id="clockText">--:--:--</div><div class="sub" id="dateText"></div></div><p class="center" style="margin-top:28px">Make every moment count.</p><p class="hint">A calm space for your time, focus and routine.</p></section>
+<div class="eyebrow">YOUR LOCAL TIME</div>
+<div class="analog-clock">
+  <svg id="analogDial" viewBox="0 0 300 300">
+    <circle cx="150" cy="150" r="142"
+      fill="#101426" stroke="var(--accent)" stroke-width="4"/>
+    <g id="analogTicks"></g>
+    <g id="analogNumbers" fill="white"
+      text-anchor="middle" font-size="19"></g>
+    <line id="hourHand" x1="150" y1="150" x2="150" y2="85"
+      stroke="var(--accent)" stroke-width="7" stroke-linecap="round"/>
+    <line id="minuteHand" x1="150" y1="150" x2="150" y2="55"
+      stroke="var(--accent)" stroke-width="4" stroke-linecap="round"/>
+    <line id="secondHand" x1="150" y1="150" x2="150" y2="38"
+      stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="150" cy="150" r="6" fill="var(--accent)"/>
+  </svg>
+</div>
+<div class="eyebrow">DIGITAL CLOCK</div>
 
-<section id="stopwatch" class="screen">
+<div class="card">
+  <div class="clock" id="clockText">--:--:--</div>
+  <div class="sub" id="dateText"></div>
+</div>
+
+<p class="center" style="margin-top:28px">
+  Make every moment count.
+</p>
+
+<p class="hint">
+  A calm space for your time, focus and routine.
+</p>
+</section>
+ <section id="stopwatch" class="screen">
   <div class="eyebrow">STOPWATCH</div>
 
   <div class="stopwatch-face">
@@ -121,7 +152,59 @@ const pad=n=>String(n).padStart(2,'0');
 function updateClock(){const d=new Date();$('clockText').textContent=`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;$('dateText').textContent=d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric',year:'numeric'});}
 setInterval(updateClock,1000);updateClock();
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.screen').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.page).classList.add('active')});
+function makeAnalogClock() {
+  const ticks = $('analogTicks');
+  const numbers = $('analogNumbers');
 
+  ticks.innerHTML = '';
+  numbers.innerHTML = '';
+
+  for (let i = 0; i < 60; i++) {
+    const a = i * Math.PI / 30;
+    const major = i % 5 === 0;
+    const r1 = major ? 119 : 128;
+    const r2 = 137;
+
+    const line = document.createElementNS(
+      'http://www.w3.org/2000/svg', 'line'
+    );
+
+    line.setAttribute('x1', 150 + Math.sin(a) * r1);
+    line.setAttribute('y1', 150 - Math.cos(a) * r1);
+    line.setAttribute('x2', 150 + Math.sin(a) * r2);
+    line.setAttribute('y2', 150 - Math.cos(a) * r2);
+    line.setAttribute('stroke', 'var(--accent)');
+    line.setAttribute('stroke-width', major ? 3 : 1.5);
+    ticks.append(line);
+  }
+
+  for (let i = 1; i <= 12; i++) {
+    const a = i * Math.PI / 6;
+    const t = document.createElementNS(
+      'http://www.w3.org/2000/svg', 'text'
+    );
+
+    t.setAttribute('x', 150 + Math.sin(a) * 103);
+    t.setAttribute('y', 150 - Math.cos(a) * 103 + 6);
+    t.textContent = i;
+    numbers.append(t);
+  }
+}
+
+function updateAnalogClock() {
+  const d = new Date();
+  const s = d.getSeconds() + d.getMilliseconds() / 1000;
+  const m = d.getMinutes() + s / 60;
+  const h = (d.getHours() % 12) + m / 60;
+
+  $('secondHand').setAttribute('transform', `rotate(${s * 6} 150 150)`);
+  $('minuteHand').setAttribute('transform', `rotate(${m * 6} 150 150)`);
+  $('hourHand').setAttribute('transform', `rotate(${h * 30} 150 150)`);
+}
+
+makeAnalogClock();
+setInterval(updateAnalogClock, 50);
+updateAnalogClock();
 let swStart=0,swElapsed=0,swRun=false,swLoop=null;
 
 function swFmt(ms){
@@ -397,6 +480,19 @@ nav button.active {
   padding-left: 0;
   list-style-position: inside;
   }
-  
+  .analog-clock {
+  width: min(85vw, 320px);
+  aspect-ratio: 1;
+  margin: 20px auto 30px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #252b40, #090b18);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+#analogDial {
+  width: 100%;
+  height: 100%;
+  display: block;
+  }
  </style> 
 </body></html>
