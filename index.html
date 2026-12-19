@@ -510,6 +510,186 @@ header {
   color: var(--accent);
 }
 
+/* NEON STOPWATCH */
+
+.stopwatch-page {
+  display: none;
+  margin-top: 20px;
+}
+
+.stopwatch-card {
+  padding: 25px 15px;
+  text-align: center;
+  border-radius: 28px;
+  background: linear-gradient(145deg,rgba(28,27,42,.95),rgba(13,13,22,.96));
+  border: 1px solid rgba(var(--rgb),.25);
+  box-shadow: 0 15px 45px rgba(0,0,0,.3);
+}
+
+.stopwatch-face {
+  position: relative;
+  width: min(75vw,270px);
+  height: min(75vw,270px);
+  margin: 15px auto 25px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: radial-gradient(circle,#191827,#0d0d16 75%);
+  box-shadow: 0 0 25px rgba(var(--rgb),.18), inset 0 0 25px rgba(var(--rgb),.08);
+}
+
+.sw-number {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  font-size: 14px;
+  font-weight: bold;
+  color: white;
+}
+
+.sw-tick {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 8px;
+  background: var(--accent);
+  transform-origin: center;
+  border-radius: 5px;
+}
+
+.sw-hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform-origin: bottom center;
+  border-radius: 10px;
+}
+
+.sw-hour {
+  width: 5px;
+  height: 23%;
+  margin-left: -2.5px;
+  background: white;
+  z-index: 3;
+}
+
+.sw-minute {
+  width: 4px;
+  height: 32%;
+  margin-left: -2px;
+  background: var(--accent);
+  z-index: 4;
+}
+
+.sw-second {
+  width: 2px;
+  height: 40%;
+  margin-left: -1px;
+  background: white;
+  box-shadow: 0 0 9px white;
+  z-index: 5;
+}
+
+.sw-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%,-50%);
+  background: var(--accent);
+  border: 2px solid white;
+  border-radius: 50%;
+  z-index: 6;
+}
+
+.stopwatch-digital {
+  font-size: clamp(25px,7vw,38px);
+  font-weight: 850;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stopwatch-ms {
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.sw-buttons {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.sw-btn {
+  padding: 14px 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(var(--rgb),.4);
+  background: rgba(var(--rgb),.1);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.sw-btn:active {
+  transform: scale(.96);
+}
+
+.sw-btn.primary {
+  background: var(--accent);
+  color: #101019;
+  border-color: var(--accent);
+}
+
+.sw-btn:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.lap-heading {
+  margin: 25px 2px 12px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.lap-heading span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.lap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.lap-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.06);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lap-row strong {
+  color: var(--accent);
+}
+
+.lap-empty {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 15px;
+  }
+                         
 /* PLACEHOLDER PAGES */
 
 .feature-page {
@@ -684,6 +864,77 @@ button {
 
 <!-- FEATURE PLACEHOLDER -->
 
+<!-- STOPWATCH PAGE -->
+
+<section class="stopwatch-page" id="stopwatchPage">
+
+  <div class="page-heading">
+    <div class="small-title">PRECISION TIMER</div>
+    <h1>Stopwatch</h1>
+    <p>Every second counts. Track your moments.</p>
+  </div>
+
+  <div class="stopwatch-card">
+
+    <div class="clock-label">ANALOG STOPWATCH</div>
+
+    <div class="stopwatch-face" id="stopwatchFace">
+
+      <div class="sw-hand sw-hour" id="swHour"></div>
+      <div class="sw-hand sw-minute" id="swMinute"></div>
+      <div class="sw-hand sw-second" id="swSecond"></div>
+
+      <div class="sw-center"></div>
+
+    </div>
+
+    <div class="clock-label">DIGITAL STOPWATCH</div>
+
+    <div class="stopwatch-digital" id="swDigital">
+      00 : 00 : 00
+    </div>
+
+    <div class="stopwatch-ms" id="swMilliseconds">
+      000 ms
+    </div>
+
+    <div class="sw-buttons">
+
+      <button class="sw-btn primary" id="swStart" onclick="startStopwatch()">
+        ▶ START
+      </button>
+
+      <button class="sw-btn" id="swPause" onclick="pauseStopwatch()" disabled>
+        ❚❚ PAUSE
+      </button>
+
+      <button class="sw-btn" id="swLap" onclick="recordLap()" disabled>
+        ⚑ LAP
+      </button>
+
+      <button class="sw-btn" id="swReset" onclick="resetStopwatch()">
+        ↻ RESET
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="lap-heading">
+    <h3>Lap History</h3>
+    <span id="lapCount">0 LAPS</span>
+  </div>
+
+  <div class="lap-list" id="lapList">
+    <div class="lap-empty">Your lap records will appear here.</div>
+  </div>
+
+  <button class="back-button" onclick="showClock()">
+    ← Back to Clock
+  </button>
+
+</section>
+  
 <section class="feature-page" id="featurePage">
 
   <div class="feature-symbol" id="featureSymbol">◷</div>
@@ -938,6 +1189,192 @@ updateClock();
 
 setInterval(updateClock,50);
 
+/* STOPWATCH ENGINE */
+
+const stopwatchPage = document.getElementById("stopwatchPage");
+
+let swElapsed = 0;
+let swStartTime = 0;
+let swRunning = false;
+let swFrame = null;
+let swLaps = [];
+let swLastLap = 0;
+
+function formatStopwatch(ms) {
+  const total = Math.floor(ms);
+  const hours = Math.floor(total / 3600000);
+  const minutes = Math.floor((total % 3600000) / 60000);
+  const seconds = Math.floor((total % 60000) / 1000);
+  const milliseconds = total % 1000;
+
+  return {
+    main:
+      String(hours).padStart(2,"0") + " : " +
+      String(minutes).padStart(2,"0") + " : " +
+      String(seconds).padStart(2,"0"),
+    ms: String(milliseconds).padStart(3,"0") + " ms"
+  };
+}
+
+function updateStopwatch() {
+  const elapsed = swRunning
+    ? swElapsed + (performance.now() - swStartTime)
+    : swElapsed;
+
+  const time = formatStopwatch(elapsed);
+
+  document.getElementById("swDigital").textContent = time.main;
+  document.getElementById("swMilliseconds").textContent = time.ms;
+
+  document.getElementById("swSecond").style.transform =
+    `rotate(${elapsed / 1000 * 6}deg)`;
+
+  document.getElementById("swMinute").style.transform =
+    `rotate(${elapsed / 10000}deg)`;
+
+  document.getElementById("swHour").style.transform =
+    `rotate(${elapsed / 120000}deg)`;
+
+  if(swRunning) {
+    swFrame = requestAnimationFrame(updateStopwatch);
+  }
+}
+
+function startStopwatch() {
+  if(swRunning) return;
+
+  swRunning = true;
+  swStartTime = performance.now();
+
+  document.getElementById("swStart").disabled = true;
+  document.getElementById("swPause").disabled = false;
+  document.getElementById("swLap").disabled = false;
+
+  updateStopwatch();
+}
+
+function pauseStopwatch() {
+  if(!swRunning) return;
+
+  swElapsed += performance.now() - swStartTime;
+  swRunning = false;
+
+  cancelAnimationFrame(swFrame);
+
+  document.getElementById("swStart").disabled = false;
+  document.getElementById("swStart").textContent = "▶ RESUME";
+  document.getElementById("swPause").disabled = true;
+  document.getElementById("swLap").disabled = true;
+
+  updateStopwatch();
+}
+
+function recordLap() {
+  if(!swRunning) return;
+
+  const current = swElapsed + (performance.now() - swStartTime);
+  const lapTime = current - swLastLap;
+  swLastLap = current;
+
+  swLaps.unshift({
+    number: swLaps.length + 1,
+    total: current,
+    lap: lapTime
+  });
+
+  renderLaps();
+}
+
+function renderLaps() {
+  const list = document.getElementById("lapList");
+
+  document.getElementById("lapCount").textContent =
+    swLaps.length + (swLaps.length === 1 ? " LAP" : " LAPS");
+
+  list.innerHTML = "";
+
+  if(swLaps.length === 0) {
+    list.innerHTML =
+      '<div class="lap-empty">Your lap records will appear here.</div>';
+    return;
+  }
+
+  swLaps.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "lap-row";
+
+    const lapLabel = document.createElement("span");
+    lapLabel.textContent = "Lap " + item.number;
+
+    const lapValue = document.createElement("strong");
+    lapValue.textContent = formatStopwatch(item.lap).main;
+
+    const totalValue = document.createElement("span");
+    totalValue.textContent = formatStopwatch(item.total).main;
+
+    row.appendChild(lapLabel);
+    row.appendChild(lapValue);
+    row.appendChild(totalValue);
+
+    list.appendChild(row);
+  });
+}
+
+function resetStopwatch() {
+  swRunning = false;
+  cancelAnimationFrame(swFrame);
+
+  swElapsed = 0;
+  swStartTime = 0;
+  swLastLap = 0;
+  swLaps = [];
+
+  document.getElementById("swStart").disabled = false;
+  document.getElementById("swStart").textContent = "▶ START";
+  document.getElementById("swPause").disabled = true;
+  document.getElementById("swLap").disabled = true;
+
+  renderLaps();
+  updateStopwatch();
+}
+
+function createStopwatchDial() {
+  const face = document.getElementById("stopwatchFace");
+
+  face.querySelectorAll(".sw-number,.sw-tick").forEach(el => el.remove());
+
+  const size = face.clientWidth;
+  const center = size / 2;
+
+  for(let i = 0; i < 60; i++) {
+    const tick = document.createElement("div");
+    tick.className = "sw-tick";
+    tick.style.height = i % 5 === 0 ? "12px" : "6px";
+    tick.style.transform =
+      `translate(-50%,-${size * .43}px) rotate(${i * 6}deg)`;
+    face.appendChild(tick);
+  }
+
+  for(let i = 1; i <= 12; i++) {
+    const angle = (i * 30 - 90) * Math.PI / 180;
+    const radius = size * .35;
+
+    const number = document.createElement("div");
+    number.className = "sw-number";
+    number.textContent = i;
+
+    number.style.left =
+      center + Math.cos(angle) * radius + "px";
+    number.style.top =
+      center + Math.sin(angle) * radius + "px";
+
+    face.appendChild(number);
+  }
+}
+
+updateStopwatch();
+renderLaps();
+  
 /* PAGE NAVIGATION */
 
 const clockPage = document.getElementById("clockPage");
@@ -962,7 +1399,7 @@ function showClock() {
   clockPage.style.display = "block";
 
   featurePage.style.display = "none";
-
+stopwatchPage.style.display = "none";
   setActiveNavigation("clock");
 
   window.scrollTo({
@@ -972,32 +1409,7 @@ function showClock() {
 
 }
 
-function openFeature(name) {
-
-  clockPage.style.display = "none";
-
-  featurePage.style.display = "block";
-
-  document.getElementById("featureTitle").textContent = name;
-
-  const symbols = {
-    Stopwatch:"◴",
-    Alarm:"◉",
-    Study:"⌁"
-  };
-
-  document.getElementById("featureSymbol").textContent =
-    symbols[name] || "◷";
-
-  setActiveNavigation(name.toLowerCase());
-
-  window.scrollTo({
-    top:0,
-    behavior:"smooth"
-  });
-
-}
-
+  
 </script>
 
 </body>
