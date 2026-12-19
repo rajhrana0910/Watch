@@ -1393,7 +1393,28 @@ function setActiveNavigation(page) {
   });
 
 }
+function openFeature(name) {
 
+  clockPage.style.display = "none";
+  featurePage.style.display = "none";
+  stopwatchPage.style.display = "none";
+
+  if(name === "Stopwatch") {
+    stopwatchPage.style.display = "block";
+    createStopwatchDial();
+    updateStopwatch();
+  } else {
+    featurePage.style.display = "block";
+    document.getElementById("featureTitle").textContent = name;
+  }
+
+  setActiveNavigation(name.toLowerCase());
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+  }
 function showClock() {
 
   clockPage.style.display = "block";
