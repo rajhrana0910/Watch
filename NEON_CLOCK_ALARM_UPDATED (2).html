@@ -1,0 +1,1963 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080810">
+<title>Neon Clock | Time Experience</title>
+
+<style>
+:root {
+  --accent: #a47aff;
+  --rgb: 164,122,255;
+  --background: #080810;
+  --panel: #11111c;
+  --white: #f8f7ff;
+  --muted: #858497;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--white);
+  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+  transition: background .5s ease;
+}
+
+/* BACKGROUND EFFECT */
+
+.background {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: -2;
+  background:
+    radial-gradient(ellipse at 50% 30%, #171525, #090910 65%);
+}
+
+.light {
+  position: absolute;
+  width: 380px;
+  height: 380px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(var(--rgb), .20),
+    rgba(var(--rgb), .06) 42%,
+    transparent 72%
+  );
+  filter: blur(45px);
+  animation: moveLight 17s infinite alternate ease-in-out;
+  transition: background .8s ease;
+}
+
+.light:nth-child(1) {
+  top: -170px;
+  left: -130px;
+}
+
+.light:nth-child(2) {
+  right: -180px;
+  top: 30%;
+  animation-delay: -6s;
+}
+
+.light:nth-child(3) {
+  left: 15%;
+  bottom: -250px;
+  animation-delay: -10s;
+}
+
+@keyframes moveLight {
+  0% {
+    transform: translate(0,0) scale(.9);
+  }
+  50% {
+    transform: translate(65px,45px) scale(1.15);
+  }
+  100% {
+    transform: translate(-25px,70px) scale(.95);
+  }
+}
+
+.background-grid {
+  position: absolute;
+  inset: 0;
+  opacity: .13;
+  background-image:
+    linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size: 45px 45px;
+  mask-image: linear-gradient(to bottom,black,transparent);
+}
+
+/* MAIN APP */
+
+.app {
+  max-width: 480px;
+  min-height: 100vh;
+  margin: auto;
+  padding: 22px 18px 115px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 35px;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.logo span {
+  color: var(--accent);
+  transition: color .4s;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  background: #55e6a1;
+  border-radius: 50%;
+  box-shadow: 0 0 10px #55e6a1;
+}
+
+.live-label {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  color: var(--muted);
+}
+
+.page-heading {
+  margin-bottom: 24px;
+}
+
+.small-title {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+}
+
+.page-heading h1 {
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -.8px;
+  margin-bottom: 7px;
+}
+
+.page-heading p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* CLOCK CARD */
+
+.clock-card {
+  position: relative;
+  padding: 27px 15px 24px;
+  text-align: center;
+  border-radius: 30px;
+  background: linear-gradient(
+    145deg,
+    rgba(28,27,42,.85),
+    rgba(13,13,22,.91)
+  );
+  border: 1px solid rgba(255,255,255,.09);
+  box-shadow: 0 22px 55px rgba(0,0,0,.3);
+  backdrop-filter: blur(18px);
+  overflow: hidden;
+}
+
+.card-decoration {
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(var(--rgb),.12);
+  filter: blur(45px);
+  border-radius: 50%;
+}
+
+.clock-label {
+  position: relative;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin-bottom: 24px;
+}
+
+/* ANALOG CLOCK */
+
+.clock-face {
+  position: relative;
+  width: min(76vw,290px);
+  height: min(76vw,290px);
+  min-width: 225px;
+  min-height: 225px;
+  max-width: 290px;
+  max-height: 290px;
+  margin: auto;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background:
+    radial-gradient(circle,rgba(255,255,255,.035),transparent 68%),
+    #101019;
+  box-shadow:
+    0 0 12px rgba(255,255,255,.22),
+    0 0 30px rgba(255,255,255,.08),
+    inset 0 0 25px rgba(255,255,255,.04);
+  transition: border-color .5s ease;
+}
+
+.clock-inner-ring {
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(255,255,255,.035);
+  border-radius: 50%;
+}
+
+.clock-number {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  color: #eeeaf9;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.tick-wrapper {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.tick {
+  position: absolute;
+  width: 2px;
+  height: 5px;
+  left: -1px;
+  background: #696779;
+  border-radius: 5px;
+}
+
+.tick.big {
+  width: 3px;
+  height: 10px;
+  left: -1.5px;
+  background: var(--accent);
+}
+
+.hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform-origin: bottom center;
+  border-radius: 20px;
+}
+
+.hour-hand {
+  width: 6px;
+  height: 24%;
+  margin-left: -3px;
+  background: #f5f3ff;
+  z-index: 3;
+}
+
+.minute-hand {
+  width: 4px;
+  height: 34%;
+  margin-left: -2px;
+  background: var(--accent);
+  z-index: 4;
+}
+
+.second-hand {
+  width: 2px;
+  height: 39%;
+  margin-left: -1px;
+  background: white;
+  z-index: 5;
+  box-shadow: 0 0 8px rgba(255,255,255,.7);
+}
+
+.clock-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%,-50%);
+  background: white;
+  box-shadow: 0 0 12px white;
+  z-index: 6;
+}
+
+/* DIGITAL CLOCK */
+
+.digital-time {
+  margin-top: 27px;
+  font-size: 36px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.digital-date {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.time-zone {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 17px;
+  padding: 9px 15px;
+  border: 1px solid rgba(var(--rgb),.27);
+  border-radius: 30px;
+  background: rgba(var(--rgb),.09);
+  color: var(--accent);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* SECTION HEADINGS */
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 30px 2px 15px;
+}
+
+.section-heading h2 {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.section-heading span {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+/* QUICK ACCESS */
+
+.quick-grid {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 12px;
+}
+
+.quick-card {
+  min-height: 100px;
+  padding: 16px;
+  border-radius: 19px;
+  text-align: left;
+  color: var(--white);
+  background: rgba(20,20,31,.87);
+  border: 1px solid rgba(255,255,255,.075);
+  transition: .25s ease;
+}
+
+.quick-card:active {
+  transform: scale(.96);
+  border-color: var(--accent);
+}
+
+.quick-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 11px;
+  background: rgba(var(--rgb),.12);
+  color: var(--accent);
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.quick-card h3 {
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.quick-card p {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+/* THEME SELECTOR */
+
+.theme-section {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,.07);
+  scroll-margin-top: 20px;
+}
+
+.theme-list {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 4px 2px 14px;
+  scrollbar-width: none;
+}
+
+.theme-list::-webkit-scrollbar {
+  display: none;
+}
+
+.theme-option {
+  flex: 0 0 auto;
+  min-width: 85px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 13px;
+  color: #aaa7b5;
+  background: rgba(19,19,29,.9);
+  border: 1px solid #302e3b;
+  border-radius: 14px;
+  font-size: 11px;
+  transition: .3s ease;
+}
+
+.theme-option.selected {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: rgba(var(--rgb),.12);
+  box-shadow: 0 0 15px rgba(var(--rgb),.12);
+}
+
+.theme-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 8px var(--dot);
+}
+
+/* BOTTOM NAVIGATION */
+
+.bottom-navigation {
+  position: fixed;
+  z-index: 20;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 26px),450px);
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  padding: 9px 5px;
+  border-radius: 22px;
+  background: rgba(17,17,27,.95);
+  border: 1px solid rgba(255,255,255,.1);
+  box-shadow: 0 10px 35px rgba(0,0,0,.35);
+  backdrop-filter: blur(20px);
+}
+
+.nav-item {
+  border: 0;
+  background: transparent;
+  color: #777587;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0;
+  font-size: 10px;
+  transition: .25s;
+}
+
+.nav-item .nav-icon {
+  font-size: 19px;
+  line-height: 20px;
+}
+
+.nav-item.active {
+  color: var(--accent);
+}
+
+/* NEON STOPWATCH */
+
+.stopwatch-page {
+  display: none;
+  margin-top: 20px;
+}
+
+.stopwatch-card {
+  padding: 25px 15px;
+  text-align: center;
+  border-radius: 28px;
+  background: linear-gradient(145deg,rgba(28,27,42,.95),rgba(13,13,22,.96));
+  border: 1px solid rgba(var(--rgb),.25);
+  box-shadow: 0 15px 45px rgba(0,0,0,.3);
+}
+
+.stopwatch-face {
+  position: relative;
+  width: min(75vw,270px);
+  height: min(75vw,270px);
+  margin: 15px auto 25px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: radial-gradient(circle,#191827,#0d0d16 75%);
+  box-shadow: 0 0 25px rgba(var(--rgb),.18), inset 0 0 25px rgba(var(--rgb),.08);
+}
+
+.sw-number {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  font-size: 14px;
+  font-weight: bold;
+  color: white;
+}
+
+.sw-tick {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 8px;
+  background: var(--accent);
+  transform-origin: center;
+  border-radius: 5px;
+}
+
+.sw-hand {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  transform-origin: bottom center;
+  border-radius: 10px;
+}
+
+.sw-hour {
+  width: 5px;
+  height: 23%;
+  margin-left: -2.5px;
+  background: white;
+  z-index: 3;
+}
+
+.sw-minute {
+  width: 4px;
+  height: 32%;
+  margin-left: -2px;
+  background: var(--accent);
+  z-index: 4;
+}
+
+.sw-second {
+  width: 2px;
+  height: 40%;
+  margin-left: -1px;
+  background: white;
+  box-shadow: 0 0 9px white;
+  z-index: 5;
+}
+
+.sw-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%,-50%);
+  background: var(--accent);
+  border: 2px solid white;
+  border-radius: 50%;
+  z-index: 6;
+}
+
+.stopwatch-digital {
+  font-size: clamp(25px,7vw,38px);
+  font-weight: 850;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.stopwatch-ms {
+  margin-top: 8px;
+  color: var(--accent);
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+.sw-buttons {
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.sw-btn {
+  padding: 14px 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(var(--rgb),.4);
+  background: rgba(var(--rgb),.1);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.sw-btn:active {
+  transform: scale(.96);
+}
+
+.sw-btn.primary {
+  background: var(--accent);
+  color: #101019;
+  border-color: var(--accent);
+}
+
+.sw-btn:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.lap-heading {
+  margin: 25px 2px 12px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+}
+
+.lap-heading span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.lap-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.lap-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.06);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.lap-row strong {
+  color: var(--accent);
+}
+
+.lap-empty {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 15px;
+  }
+                         
+
+/* STUDY TIMER */
+.study-page {
+  display:none;
+  margin-top:20px;
+}
+.study-card {
+  padding:25px 15px;
+  text-align:center;
+  border-radius:28px;
+  background:linear-gradient(145deg,rgba(28,27,42,.95),rgba(13,13,22,.96));
+  border:1px solid rgba(var(--rgb),.25);
+  box-shadow:0 15px 45px rgba(0,0,0,.3);
+}
+.study-label {
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:3px;
+  margin-bottom:14px;
+}
+.study-subject-title {
+  min-height:34px;
+  color:var(--accent);
+  font-family:Georgia,serif;
+  font-size:25px;
+  font-weight:600;
+  margin-bottom:22px;
+}
+.subject-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:0 0 25px;
+}
+.subject-btn {
+  padding:13px 7px;
+  border-radius:14px;
+  border:1px solid rgba(var(--rgb),.4);
+  background:rgba(var(--rgb),.1);
+  color:var(--accent);
+  font-size:13px;
+  font-weight:700;
+}
+.subject-btn.active {
+  background:var(--accent);
+  color:#101019;
+  border-color:var(--accent);
+  box-shadow:0 0 18px rgba(var(--rgb),.25);
+}
+.study-phase {
+  color:var(--muted);
+  font-size:12px;
+  letter-spacing:2px;
+  margin:10px 0;
+}
+.study-digital {
+  font-size:clamp(42px,12vw,62px);
+  font-weight:850;
+  letter-spacing:2px;
+  font-variant-numeric:tabular-nums;
+  margin:10px 0 20px;
+}
+.study-progress {
+  height:5px;
+  border-radius:10px;
+  background:rgba(255,255,255,.08);
+  overflow:hidden;
+  margin:0 4px 22px;
+}
+.study-progress-fill {
+  width:100%;
+  height:100%;
+  background:var(--accent);
+  transform-origin:left;
+  transform:scaleX(1);
+  transition:transform .2s linear;
+}
+.study-buttons {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.study-status {
+  min-height:20px;
+  margin-top:17px;
+  color:var(--muted);
+  font-size:12px;
+}
+
+/* PLACEHOLDER PAGES */
+
+.feature-page {
+  display: none;
+  padding: 35px 22px;
+  margin-top: 20px;
+  border-radius: 25px;
+  background: rgba(20,20,31,.9);
+  border: 1px solid rgba(255,255,255,.08);
+  text-align: center;
+}
+
+.feature-page .feature-symbol {
+  font-size: 40px;
+  color: var(--accent);
+  margin-bottom: 15px;
+}
+
+.feature-page h2 {
+  font-size: 24px;
+  margin-bottom: 9px;
+}
+
+.feature-page p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.back-button {
+  margin-top: 22px;
+  padding: 11px 20px;
+  border: 1px solid var(--accent);
+  border-radius: 25px;
+  color: var(--accent);
+  background: rgba(var(--rgb),.1);
+}
+
+.footer {
+  margin-top: 25px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #5e5d6c;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+@media(max-width:360px) {
+  .app {
+    padding-left: 13px;
+    padding-right: 13px;
+  }
+  .digital-time {
+    font-size: 30px;
+  }
+}
+
+
+/* PREMIUM ANIMATIONS */
+button, .quick-card, .nav-item {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .22s cubic-bezier(.2,.8,.2,1),
+              box-shadow .28s ease, filter .28s ease,
+              background-color .3s ease, border-color .3s ease;
+  transform-origin: center;
+}
+button:active, .quick-card:active, .nav-item:active {
+  transform: scale(.94);
+  filter: brightness(1.22);
+  box-shadow: 0 0 22px rgba(var(--rgb),.35);
+}
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.page-enter {
+  animation: pageEnter .48s cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes pageEnter {
+  0% { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(5px); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+/* 2-second themed opening */
+#neonIntro {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #030308;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .42s ease, visibility .42s ease;
+}
+#neonIntro.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#neonIntro::before {
+  content: "";
+  position: absolute;
+  width: min(78vw, 360px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--rgb),.2), transparent 68%);
+  filter: blur(22px);
+  animation: introAura 1.8s ease-in-out both;
+}
+.intro-title {
+  position: relative;
+  color: var(--accent);
+  font-family: "Trebuchet MS", Arial, sans-serif;
+  font-size: clamp(34px, 10vw, 58px);
+  font-weight: 900;
+  letter-spacing: .12em;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 5px var(--accent), 0 0 14px var(--accent),
+               0 0 32px rgba(var(--rgb),.85), 0 0 65px rgba(var(--rgb),.5);
+  animation: introText 1.65s cubic-bezier(.16,.8,.25,1) both;
+}
+.intro-title::after {
+  content: "";
+  position: absolute;
+  top: -25%;
+  bottom: -25%;
+  left: -35%;
+  width: 22%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent);
+  transform: skewX(-20deg);
+  animation: introSweep 1.15s .35s ease-in-out both;
+}
+@keyframes introText {
+  0% { opacity: 0; transform: scale(.72); letter-spacing: .28em; filter: blur(12px); }
+  65% { opacity: 1; transform: scale(1.04); filter: blur(0); }
+  100% { opacity: 1; transform: scale(1); letter-spacing: .12em; }
+}
+@keyframes introSweep {
+  from { left: -35%; }
+  to { left: 125%; }
+}
+@keyframes introAura {
+  0% { opacity: 0; transform: scale(.65); }
+  45% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: .65; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* ALARM FEATURE */
+.alarm-page { display:none; margin-top:20px; }
+.alarm-panel { padding:22px 17px; border-radius:26px; background:linear-gradient(145deg,rgba(28,27,42,.88),rgba(13,13,22,.92)); backdrop-filter:blur(18px); }
+.alarm-form { display:grid; gap:13px; }
+.alarm-form input,.alarm-form select,.alarm-form button {
+  width:100%; min-height:46px; border:0; border-radius:14px; padding:12px 14px;
+  color:var(--white); background:rgba(var(--rgb),.12); font:inherit;
+}
+.alarm-form input[type="time"] { font-size:25px; font-weight:800; color:var(--accent); }
+.alarm-form input[type="text"]::placeholder { color:var(--muted); }
+.alarm-primary { background:var(--accent)!important; color:#101019!important; font-weight:800; }
+.alarm-list { display:grid; gap:10px; margin-top:18px; }
+.alarm-row { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 4px; background:rgba(var(--rgb),.08); border-radius:15px; }
+.alarm-row strong { display:block; font-size:25px; color:var(--accent); font-variant-numeric:tabular-nums; }
+.alarm-row small { color:var(--muted); }
+.alarm-actions { display:flex; align-items:center; gap:8px; }
+.alarm-actions button { border:0; border-radius:12px; padding:9px 11px; background:rgba(var(--rgb),.16); color:var(--accent); }
+.alarm-days { display:flex; flex-wrap:wrap; gap:8px; }
+.alarm-days label { display:flex; align-items:center; gap:4px; color:var(--muted); font-size:12px; }
+#ringingPage { display:none; position:fixed; inset:0; z-index:10000; overflow:hidden; background:radial-gradient(ellipse at 50% 35%,rgba(var(--rgb),.28),#090910 72%); color:var(--white); }
+#ringingPage.show { display:flex; align-items:center; justify-content:center; }
+.ring-petals { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.petal { position:absolute; top:-12vh; width:13px; height:20px; border-radius:80% 0 80% 0; background:var(--accent); opacity:.72; animation:petalFall linear infinite; filter:blur(.2px); }
+@keyframes petalFall { to { transform:translate3d(var(--drift),115vh,0) rotate(760deg); } }
+.ring-content { position:relative; z-index:2; width:min(92%,440px); text-align:center; padding:28px 20px; }
+.ring-kicker { color:var(--accent); letter-spacing:5px; font-size:11px; font-weight:800; }
+.ring-time { margin:22px 0 10px; font-size:clamp(54px,15vw,86px); line-height:1; font-weight:900; letter-spacing:-3px; font-variant-numeric:tabular-nums; text-shadow:0 0 35px rgba(var(--rgb),.3); }
+.ring-date { color:var(--muted); font-size:14px; }
+.ring-name { margin:28px 0 24px; font-size:clamp(22px,6vw,32px); font-weight:800; }
+.ring-snooze { width:100%; max-width:300px; padding:17px 20px; border:0; border-radius:18px; background:var(--accent); color:#101019; font-size:17px; font-weight:900; }
+.ring-stop { display:block; margin:16px auto 0; padding:10px 20px; border:0; background:transparent; color:var(--white); opacity:.75; }
+
+</style>
+</head>
+
+<body>
+
+<div id="neonIntro" aria-label="NEON CLOCK opening animation"><div class="intro-title">NEON CLOCK</div></div>
+
+<div class="background">
+  <div class="background-grid"></div>
+  <div class="light"></div>
+  <div class="light"></div>
+  <div class="light"></div>
+</div>
+
+<main class="app">
+
+<header>
+  <div class="logo">NEON <span>CLOCK</span></div>
+  <div class="header-right">
+    <span class="live-dot"></span>
+    <span class="live-label">LIVE</span>
+  </div>
+</header>
+
+<!-- CLOCK PAGE -->
+
+<section id="clockPage">
+
+  <div class="page-heading">
+    <div class="small-title">TIME EXPERIENCE</div>
+    <h1>World Clock</h1>
+    <p>Your time, your beautiful moment.</p>
+  </div>
+
+  <div class="clock-card">
+
+    <div class="card-decoration"></div>
+
+    <div class="clock-label">CURRENT LOCAL TIME</div>
+
+    <div class="clock-face" id="clockFace">
+
+      <div class="clock-inner-ring"></div>
+
+      <div class="hand hour-hand" id="hourHand"></div>
+      <div class="hand minute-hand" id="minuteHand"></div>
+      <div class="hand second-hand" id="secondHand"></div>
+
+      <div class="clock-center"></div>
+
+    </div>
+
+    <div class="digital-time" id="digitalTime">00:00:00</div>
+    <div class="digital-date" id="digitalDate">Loading date...</div>
+
+    <div class="time-zone">
+      <span>●</span>
+      <span>LOCAL TIME</span>
+    </div>
+
+  </div>
+
+  <!-- QUICK ACCESS -->
+
+  <div class="section-heading">
+    <h2>Quick Access</h2>
+    <span>YOUR TOOLS</span>
+  </div>
+
+  <div class="quick-grid">
+
+    <button class="quick-card" onclick="openFeature('Stopwatch')">
+      <div class="quick-icon">◷</div>
+      <h3>Stopwatch</h3>
+      <p>Track your time</p>
+    </button>
+
+    <button class="quick-card" onclick="openFeature('Alarm')">
+      <div class="quick-icon">◉</div>
+      <h3>Alarm</h3>
+      <p>Set a reminder</p>
+    </button>
+
+    <button class="quick-card" onclick="openFeature('Study')">
+      <div class="quick-icon">⌁</div>
+      <h3>Study Watch</h3>
+      <p>Focus on your work</p>
+    </button>
+
+    <button class="quick-card" onclick="showClock()">
+      <div class="quick-icon">◎</div>
+      <h3>World Clock</h3>
+      <p>View current time</p>
+    </button>
+
+  </div>
+
+  <!-- THEME SELECTOR -->
+
+  <section class="theme-section" id="themeSection">
+
+    <div class="section-heading">
+      <h2>Choose Your Theme</h2>
+      <span>SWIPE →</span>
+    </div>
+
+    <div class="theme-list" id="themeList"></div>
+
+  </section>
+
+  <div class="footer">DESIGNED FOR EVERY SECOND</div>
+
+</section>
+
+<!-- FEATURE PLACEHOLDER -->
+
+<!-- STOPWATCH PAGE -->
+
+<section class="stopwatch-page" id="stopwatchPage">
+
+  <div class="page-heading">
+    <div class="small-title">PRECISION TIMER</div>
+    <h1>Stopwatch</h1>
+    <p>Every second counts. Track your moments.</p>
+  </div>
+
+  <div class="stopwatch-card">
+
+    <div class="clock-label">ANALOG STOPWATCH</div>
+
+    <div class="stopwatch-face" id="stopwatchFace">
+
+      <div class="sw-hand sw-hour" id="swHour"></div>
+      <div class="sw-hand sw-minute" id="swMinute"></div>
+      <div class="sw-hand sw-second" id="swSecond"></div>
+
+      <div class="sw-center"></div>
+
+    </div>
+
+    <div class="clock-label">DIGITAL STOPWATCH</div>
+
+    <div class="stopwatch-digital" id="swDigital">
+      00 : 00 : 00
+    </div>
+
+    <div class="stopwatch-ms" id="swMilliseconds">
+      000 ms
+    </div>
+
+    <div class="sw-buttons">
+
+      <button class="sw-btn primary" id="swStart" onclick="startStopwatch()">
+        ▶ START
+      </button>
+
+      <button class="sw-btn" id="swPause" onclick="pauseStopwatch()" disabled>
+        ❚❚ PAUSE
+      </button>
+
+      <button class="sw-btn" id="swLap" onclick="recordLap()" disabled>
+        ⚑ LAP
+      </button>
+
+      <button class="sw-btn" id="swReset" onclick="resetStopwatch()">
+        ↻ RESET
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="lap-heading">
+    <h3>Lap History</h3>
+    <span id="lapCount">0 LAPS</span>
+  </div>
+
+  <div class="lap-list" id="lapList">
+    <div class="lap-empty">Your lap records will appear here.</div>
+  </div>
+
+  <button class="back-button" onclick="showClock()">
+    ← Back to Clock
+  </button>
+
+</section>
+  
+<section class="feature-page" id="featurePage">
+
+  <div class="feature-symbol" id="featureSymbol">◷</div>
+  <h2 id="featureTitle">Alarm</h2>
+  <p>
+    This feature is coming soon.
+    Your Neon Clock experience is being prepared.
+  </p>
+  <button class="back-button" onclick="showClock()">Back to Clock</button>
+
+</section>
+
+
+<!-- ALARM SETTINGS PAGE -->
+<section class="alarm-page" id="alarmPage">
+  <div class="page-heading">
+    <div class="small-title">YOUR TIME, YOUR REMINDER</div>
+    <h1>Alarm</h1>
+    <p>Create an alarm. The ringing screen stays hidden until it rings.</p>
+  </div>
+  <div class="alarm-panel">
+    <div class="alarm-form">
+      <label class="clock-label" for="alarmTime">ALARM TIME</label>
+      <input id="alarmTime" type="time" required>
+      <input id="alarmName" type="text" maxlength="35" placeholder="Alarm name (e.g. Wake up)">
+      <label class="clock-label" for="alarmTone">ALARM SOUND</label>
+      <select id="alarmTone">
+        <option value="soft">Soft chime</option>
+        <option value="bright">Bright bells</option>
+        <option value="pulse">Neon pulse</option>
+      </select>
+      <div class="alarm-days" aria-label="Repeat days">
+        <label><input type="checkbox" value="1"> Mon</label><label><input type="checkbox" value="2"> Tue</label>
+        <label><input type="checkbox" value="3"> Wed</label><label><input type="checkbox" value="4"> Thu</label>
+        <label><input type="checkbox" value="5"> Fri</label><label><input type="checkbox" value="6"> Sat</label>
+        <label><input type="checkbox" value="0"> Sun</label>
+      </div>
+      <button class="alarm-primary" onclick="addAlarm()">＋ Add Alarm</button>
+      <p id="alarmNotice" style="color:var(--muted);font-size:11px;line-height:1.5">Allow notifications and keep this page open for reliable browser alarms. A website cannot access the phone's system-selected alarm tone.</p>
+    </div>
+    <div class="section-heading"><h2>Your Alarms</h2><span id="alarmCount">0 ALARMS</span></div>
+    <div class="alarm-list" id="alarmList"><p style="color:var(--muted);font-size:12px">No alarms yet. Add one above.</p></div>
+  </div>
+  <button class="back-button" onclick="showClock()">← Back to Clock</button>
+</section>
+
+<!-- Hidden until an alarm actually rings -->
+<section id="ringingPage" aria-live="assertive" aria-label="Alarm ringing">
+  <div class="ring-petals" id="ringPetals"></div>
+  <div class="ring-content">
+    <div class="ring-kicker">NEON CLOCK • ALARM</div>
+    <div class="ring-time" id="ringTime">00:00</div>
+    <div class="ring-date" id="ringDate"></div>
+    <div class="ring-name" id="ringName">Wake up</div>
+    <button class="ring-snooze" onclick="snoozeAlarm()">SNOOZE · 5 MIN</button>
+    <button class="ring-stop" onclick="stopAlarm()">Stop alarm</button>
+  </div>
+</section>
+
+<!-- STUDY TIMER PAGE: replaces the old Study placeholder -->
+<section class="study-page" id="studyPage">
+  <div class="page-heading">
+    <div class="small-title">FOCUS TIME</div>
+    <h1>Study Watch</h1>
+    <p>Choose a subject and focus on your work.</p>
+  </div>
+
+  <div class="study-card">
+    <div class="study-label">SELECT SUBJECT</div>
+    <div class="subject-grid" id="subjectGrid">
+      <button class="subject-btn" onclick="selectStudySubject('Maths',this)">Maths</button>
+      <button class="subject-btn" onclick="selectStudySubject('Gujarati',this)">Gujarati</button>
+      <button class="subject-btn" onclick="selectStudySubject('Hindi',this)">Hindi</button>
+      <button class="subject-btn" onclick="selectStudySubject('English',this)">English</button>
+      <button class="subject-btn" onclick="selectStudySubject('Social Science',this)">Social Science</button>
+      <button class="subject-btn" onclick="selectStudySubject('Computer',this)">Computer</button>
+    </div>
+
+    <div class="study-label">CURRENT SUBJECT</div>
+    <div class="study-subject-title" id="studySubjectTitle">Choose a Subject</div>
+    <div class="study-phase" id="studyPhase">45 MIN STUDY</div>
+    <div class="study-digital" id="studyTimerDisplay">45:00</div>
+    <div class="study-progress"><div class="study-progress-fill" id="studyProgressFill"></div></div>
+
+    <div class="study-buttons">
+      <button class="sw-btn primary" id="studyStart" onclick="startStudyTimer()">▶ START</button>
+      <button class="sw-btn" id="studyPause" onclick="pauseStudyTimer()" disabled>Ⅱ PAUSE</button>
+      <button class="sw-btn" id="studyReset" onclick="resetStudyTimer()">↻ RESET</button>
+    </div>
+    <div class="study-status" id="studyStatus">Select a subject to begin.</div>
+  </div>
+
+  <button class="back-button" onclick="showClock()">← Back to Clock</button>
+</section>
+
+</main>
+
+<!-- BOTTOM NAVIGATION: ONLY FOUR OPTIONS -->
+
+<nav class="bottom-navigation">
+
+  <button class="nav-item active" data-page="clock" onclick="showClock()">
+    <span class="nav-icon">◷</span>
+    <span>Clock</span>
+  </button>
+
+  <button class="nav-item" data-page="stopwatch" onclick="openFeature('Stopwatch')">
+    <span class="nav-icon">◴</span>
+    <span>Stopwatch</span>
+  </button>
+
+  <button class="nav-item" data-page="alarm" onclick="openFeature('Alarm')">
+    <span class="nav-icon">◉</span>
+    <span>Alarm</span>
+  </button>
+
+  <button class="nav-item" data-page="study" onclick="openFeature('Study')">
+    <span class="nav-icon">⌁</span>
+    <span>Study</span>
+  </button>
+
+</nav>
+
+<script>
+
+/* THEME DATA */
+
+const themeData = [
+  {name:"Violet",color:"#a47aff",rgb:"164,122,255"},
+  {name:"Ocean",color:"#399cff",rgb:"57,156,255"},
+  {name:"Cyan",color:"#27d9e8",rgb:"39,217,232"},
+  {name:"Emerald",color:"#32d68a",rgb:"50,214,138"},
+  {name:"Sunshine",color:"#f5c542",rgb:"245,197,66"},
+  {name:"Orange",color:"#ff914d",rgb:"255,145,77"},
+  {name:"Ruby",color:"#ff456b",rgb:"255,69,107"},
+  {name:"Pink",color:"#ff68b8",rgb:"255,104,184"},
+  {name:"Rose",color:"#e987a9",rgb:"233,135,169"},
+  {name:"Teal",color:"#32c9b6",rgb:"50,201,182"}
+];
+
+/* CREATE THEME BUTTONS */
+
+const themeList = document.getElementById("themeList");
+
+themeData.forEach((theme,index) => {
+
+  const button = document.createElement("button");
+
+  button.className = "theme-option";
+
+  button.innerHTML = `
+    <span class="theme-dot" style="--dot:${theme.color}"></span>
+    <span>${theme.name}</span>
+  `;
+
+  button.addEventListener("click", () => {
+    changeTheme(index);
+  });
+
+  themeList.appendChild(button);
+
+});
+
+/* APPLY THEME */
+
+function changeTheme(index) {
+
+  const selectedTheme = themeData[index];
+
+  document.documentElement.style.setProperty(
+    "--accent",
+    selectedTheme.color
+  );
+
+  document.documentElement.style.setProperty(
+    "--rgb",
+    selectedTheme.rgb
+  );
+
+  document.querySelectorAll(".theme-option").forEach((button,i) => {
+
+    button.classList.toggle("selected",i === index);
+
+  });
+
+  try {
+    localStorage.setItem("neonClockTheme",index);
+  } catch(error) {}
+
+}
+
+/* LOAD SAVED THEME */
+
+let savedTheme = 0;
+
+try {
+  const saved = Number(localStorage.getItem("neonClockTheme"));
+
+  if(Number.isInteger(saved) && saved >= 0 && saved < themeData.length) {
+    savedTheme = saved;
+  }
+} catch(error) {}
+
+changeTheme(savedTheme);
+
+/* ANALOG CLOCK CREATION */
+
+const clockFace = document.getElementById("clockFace");
+
+function createClockNumbers() {
+
+  clockFace.querySelectorAll(".clock-number,.tick-wrapper").forEach(item => {
+    item.remove();
+  });
+
+  const size = clockFace.clientWidth;
+
+  const center = size / 2;
+
+  const numberRadius = size * .37;
+
+  const tickRadius = size * .46;
+
+  for(let i = 0; i < 60; i++) {
+
+    const wrapper = document.createElement("div");
+
+    wrapper.className = "tick-wrapper";
+
+    wrapper.style.transform = `rotate(${i * 6}deg)`;
+
+    const tick = document.createElement("div");
+
+    tick.className = i % 5 === 0 ? "tick big" : "tick";
+
+    tick.style.top = `-${tickRadius}px`;
+
+    wrapper.appendChild(tick);
+
+    clockFace.appendChild(wrapper);
+
+  }
+
+  for(let number = 1; number <= 12; number++) {
+
+    const angle = (number * 30 - 90) * Math.PI / 180;
+
+    const x = center + Math.cos(angle) * numberRadius;
+
+    const y = center + Math.sin(angle) * numberRadius;
+
+    const element = document.createElement("div");
+
+    element.className = "clock-number";
+
+    element.textContent = number;
+
+    element.style.left = x + "px";
+
+    element.style.top = y + "px";
+
+    clockFace.appendChild(element);
+
+  }
+
+}
+
+createClockNumbers();
+
+if("ResizeObserver" in window) {
+
+  const observer = new ResizeObserver(() => {
+    createClockNumbers();
+  });
+
+  observer.observe(clockFace);
+
+} else {
+
+  window.addEventListener("resize",createClockNumbers);
+
+}
+
+/* CLOCK TIME ENGINE */
+
+function updateClock() {
+
+  const now = new Date();
+
+  const seconds = now.getSeconds() + now.getMilliseconds() / 1000;
+
+  const minutes = now.getMinutes() + seconds / 60;
+
+  const hours = (now.getHours() % 12) + minutes / 60;
+
+  const hourAngle = hours * 30;
+
+  const minuteAngle = minutes * 6;
+
+  const secondAngle = seconds * 6;
+
+  document.getElementById("hourHand").style.transform =
+    `rotate(${hourAngle}deg)`;
+
+  document.getElementById("minuteHand").style.transform =
+    `rotate(${minuteAngle}deg)`;
+
+  document.getElementById("secondHand").style.transform =
+    `rotate(${secondAngle}deg)`;
+
+  document.getElementById("digitalTime").textContent =
+    now.toLocaleTimeString([], {
+      hour:"2-digit",
+      minute:"2-digit",
+      second:"2-digit",
+      hour12:true
+    });
+
+  document.getElementById("digitalDate").textContent =
+    now.toLocaleDateString([], {
+      weekday:"long",
+      day:"numeric",
+      month:"long",
+      year:"numeric"
+    });
+
+}
+
+updateClock();
+
+setInterval(updateClock,50);
+
+/* STOPWATCH ENGINE */
+
+const stopwatchPage = document.getElementById("stopwatchPage");
+
+let swElapsed = 0;
+let swStartTime = 0;
+let swRunning = false;
+let swFrame = null;
+let swLaps = [];
+let swLastLap = 0;
+
+function formatStopwatch(ms) {
+  const total = Math.floor(ms);
+  const hours = Math.floor(total / 3600000);
+  const minutes = Math.floor((total % 3600000) / 60000);
+  const seconds = Math.floor((total % 60000) / 1000);
+  const milliseconds = total % 1000;
+
+  return {
+    main:
+      String(hours).padStart(2,"0") + " : " +
+      String(minutes).padStart(2,"0") + " : " +
+      String(seconds).padStart(2,"0"),
+    ms: String(milliseconds).padStart(3,"0") + " ms"
+  };
+}
+
+function updateStopwatch() {
+  const elapsed = swRunning
+    ? swElapsed + (performance.now() - swStartTime)
+    : swElapsed;
+
+  const time = formatStopwatch(elapsed);
+
+  document.getElementById("swDigital").textContent = time.main;
+  document.getElementById("swMilliseconds").textContent = time.ms;
+
+  document.getElementById("swSecond").style.transform =
+    `rotate(${elapsed / 1000 * 6}deg)`;
+
+  document.getElementById("swMinute").style.transform =
+    `rotate(${elapsed / 10000}deg)`;
+
+  document.getElementById("swHour").style.transform =
+    `rotate(${elapsed / 120000}deg)`;
+
+  if(swRunning) {
+    swFrame = requestAnimationFrame(updateStopwatch);
+  }
+}
+
+function startStopwatch() {
+  if(swRunning) return;
+
+  swRunning = true;
+  swStartTime = performance.now();
+
+  document.getElementById("swStart").disabled = true;
+  document.getElementById("swPause").disabled = false;
+  document.getElementById("swLap").disabled = false;
+
+  updateStopwatch();
+}
+
+function pauseStopwatch() {
+  if(!swRunning) return;
+
+  swElapsed += performance.now() - swStartTime;
+  swRunning = false;
+
+  cancelAnimationFrame(swFrame);
+
+  document.getElementById("swStart").disabled = false;
+  document.getElementById("swStart").textContent = "▶ RESUME";
+  document.getElementById("swPause").disabled = true;
+  document.getElementById("swLap").disabled = true;
+
+  updateStopwatch();
+}
+
+function recordLap() {
+  if(!swRunning) return;
+
+  const current = swElapsed + (performance.now() - swStartTime);
+  const lapTime = current - swLastLap;
+  swLastLap = current;
+
+  swLaps.unshift({
+    number: swLaps.length + 1,
+    total: current,
+    lap: lapTime
+  });
+
+  renderLaps();
+}
+
+function renderLaps() {
+  const list = document.getElementById("lapList");
+
+  document.getElementById("lapCount").textContent =
+    swLaps.length + (swLaps.length === 1 ? " LAP" : " LAPS");
+
+  list.innerHTML = "";
+
+  if(swLaps.length === 0) {
+    list.innerHTML =
+      '<div class="lap-empty">Your lap records will appear here.</div>';
+    return;
+  }
+
+  swLaps.forEach(item => {
+    const row = document.createElement("div");
+    row.className = "lap-row";
+
+    const lapLabel = document.createElement("span");
+    lapLabel.textContent = "Lap " + item.number;
+
+    const lapValue = document.createElement("strong");
+    lapValue.textContent = formatStopwatch(item.lap).main;
+
+    const totalValue = document.createElement("span");
+    totalValue.textContent = formatStopwatch(item.total).main;
+
+    row.appendChild(lapLabel);
+    row.appendChild(lapValue);
+    row.appendChild(totalValue);
+
+    list.appendChild(row);
+  });
+}
+
+function resetStopwatch() {
+  swRunning = false;
+  cancelAnimationFrame(swFrame);
+
+  swElapsed = 0;
+  swStartTime = 0;
+  swLastLap = 0;
+  swLaps = [];
+
+  document.getElementById("swStart").disabled = false;
+  document.getElementById("swStart").textContent = "▶ START";
+  document.getElementById("swPause").disabled = true;
+  document.getElementById("swLap").disabled = true;
+
+  renderLaps();
+  updateStopwatch();
+}
+
+function createStopwatchDial() {
+  const face = document.getElementById("stopwatchFace");
+
+  face.querySelectorAll(".sw-number,.sw-tick").forEach(el => el.remove());
+
+  const size = face.clientWidth;
+  const center = size / 2;
+
+  for(let i = 0; i < 60; i++) {
+    const tick = document.createElement("div");
+    tick.className = "sw-tick";
+    tick.style.height = i % 5 === 0 ? "12px" : "6px";
+    tick.style.transform =
+      `translate(-50%,-${size * .43}px) rotate(${i * 6}deg)`;
+    face.appendChild(tick);
+  }
+
+  for(let i = 1; i <= 12; i++) {
+    const angle = (i * 30 - 90) * Math.PI / 180;
+    const radius = size * .35;
+
+    const number = document.createElement("div");
+    number.className = "sw-number";
+    number.textContent = i;
+
+    number.style.left =
+      center + Math.cos(angle) * radius + "px";
+    number.style.top =
+      center + Math.sin(angle) * radius + "px";
+
+    face.appendChild(number);
+  }
+}
+
+updateStopwatch();
+renderLaps();
+  
+/* PAGE NAVIGATION */
+
+const clockPage = document.getElementById("clockPage");
+
+const featurePage = document.getElementById("featurePage");
+
+function setActiveNavigation(page) {
+
+  document.querySelectorAll(".nav-item").forEach(button => {
+
+    button.classList.toggle(
+      "active",
+      button.dataset.page === page
+    );
+
+  });
+
+}
+function showAnimatedPage(pageElement) {
+  pageElement.style.display = "block";
+  pageElement.classList.remove("page-enter");
+  // Restart the transition each time a page is opened.
+  void pageElement.offsetWidth;
+  pageElement.classList.add("page-enter");
+}
+
+function openFeature(name) {
+  clockPage.style.display = "none";
+  featurePage.style.display = "none";
+  stopwatchPage.style.display = "none";
+  document.getElementById("studyPage").style.display = "none";
+  document.getElementById("alarmPage").style.display = "none";
+
+  if(name === "Alarm") {
+    showAnimatedPage(document.getElementById("alarmPage"));
+    renderAlarms();
+  } else if(name === "Stopwatch") {
+    showAnimatedPage(stopwatchPage);
+    createStopwatchDial();
+    updateStopwatch();
+  } else if(name === "Study") {
+    showAnimatedPage(document.getElementById("studyPage"));
+  } else {
+    showAnimatedPage(featurePage);
+    document.getElementById("featureTitle").textContent = name;
+  }
+
+  setActiveNavigation(name.toLowerCase());
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function showClock() {
+  featurePage.style.display = "none";
+  stopwatchPage.style.display = "none";
+  document.getElementById("studyPage").style.display = "none";
+  document.getElementById("alarmPage").style.display = "none";
+  showAnimatedPage(clockPage);
+  setActiveNavigation("clock");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* STUDY TIMER ENGINE: 45 min study, then automatic 5 min break */
+const STUDY_DURATION = 45 * 60;
+const BREAK_DURATION = 5 * 60;
+let studySubject = "";
+let studyPhase = "study";
+let studyRemaining = STUDY_DURATION;
+let studyDeadline = 0;
+let studyInterval = null;
+let studyRunning = false;
+
+function selectStudySubject(subject, button) {
+  if(studyRunning) pauseStudyTimer();
+  studySubject = subject;
+  studyPhase = "study";
+  studyRemaining = STUDY_DURATION;
+  studyDeadline = 0;
+  document.querySelectorAll(".subject-btn").forEach(btn => btn.classList.remove("active"));
+  button.classList.add("active");
+  document.getElementById("studySubjectTitle").textContent = subject;
+  document.getElementById("studyStatus").textContent = "Ready when you are.";
+  updateStudyDisplay();
+}
+
+function startStudyTimer() {
+  if(!studySubject) {
+    document.getElementById("studyStatus").textContent = "Please select a subject first.";
+    return;
+  }
+  if(studyRunning) return;
+  studyRunning = true;
+  studyDeadline = Date.now() + studyRemaining * 1000;
+  document.getElementById("studyStart").disabled = true;
+  document.getElementById("studyPause").disabled = false;
+  document.getElementById("studyStatus").textContent = studyPhase === "study" ? "Stay focused. You've got this!" : "Break time. Relax for a moment.";
+  studyInterval = setInterval(tickStudyTimer, 250);
+  tickStudyTimer();
+}
+
+function pauseStudyTimer() {
+  if(!studyRunning) return;
+  studyRemaining = Math.max(0, Math.ceil((studyDeadline - Date.now()) / 1000));
+  studyRunning = false;
+  clearInterval(studyInterval);
+  document.getElementById("studyStart").disabled = false;
+  document.getElementById("studyPause").disabled = true;
+  document.getElementById("studyStatus").textContent = "Paused.";
+  updateStudyDisplay();
+}
+
+function resetStudyTimer() {
+  studyRunning = false;
+  clearInterval(studyInterval);
+  studyPhase = "study";
+  studyRemaining = STUDY_DURATION;
+  studyDeadline = 0;
+  document.getElementById("studyStart").disabled = false;
+  document.getElementById("studyPause").disabled = true;
+  document.getElementById("studyStatus").textContent = studySubject ? "Timer reset. Ready to start." : "Select a subject to begin.";
+  updateStudyDisplay();
+}
+
+function tickStudyTimer() {
+  studyRemaining = Math.max(0, Math.ceil((studyDeadline - Date.now()) / 1000));
+  if(studyRemaining <= 0) {
+    if(studyPhase === "study") {
+      studyPhase = "break";
+      studyRemaining = BREAK_DURATION;
+      document.getElementById("studyStatus").textContent = "Study session complete! Break started automatically.";
+    } else {
+      studyPhase = "study";
+      studyRemaining = STUDY_DURATION;
+      document.getElementById("studyStatus").textContent = "Break complete! Next study session started automatically.";
+    }
+    studyDeadline = Date.now() + studyRemaining * 1000;
+  }
+  updateStudyDisplay();
+}
+
+function updateStudyDisplay() {
+  const mins = Math.floor(studyRemaining / 60).toString().padStart(2,"0");
+  const secs = (studyRemaining % 60).toString().padStart(2,"0");
+  document.getElementById("studyTimerDisplay").textContent = mins + ":" + secs;
+  document.getElementById("studyPhase").textContent = studyPhase === "study" ? "45 MIN STUDY" : "5 MIN BREAK";
+  document.getElementById("studyProgressFill").style.transform = "scaleX(" + (studyRemaining / (studyPhase === "study" ? STUDY_DURATION : BREAK_DURATION)) + ")";
+  document.getElementById("studyStart").textContent = studyRunning ? "▶ RUNNING" : "▶ START";
+}
+
+  
+
+
+/* ALARM ENGINE: visible ringing page only while actively ringing */
+let alarms = [];
+let activeAlarm = null;
+let alarmTimeout = null;
+let alarmCheckTimer = null;
+let alarmAudioContext = null;
+let alarmSoundTimer = null;
+let lastTriggeredMinute = "";
+try { alarms = JSON.parse(localStorage.getItem("neonClockAlarms") || "[]"); } catch(e) { alarms = []; }
+
+function saveAlarms() {
+  try { localStorage.setItem("neonClockAlarms", JSON.stringify(alarms)); } catch(e) {}
+}
+function addAlarm() {
+  const time = document.getElementById("alarmTime").value;
+  if(!time) { document.getElementById("alarmNotice").textContent = "Please choose an alarm time."; return; }
+  const days = [...document.querySelectorAll(".alarm-days input:checked")].map(x=>Number(x.value));
+  alarms.push({id:Date.now()+Math.random(),time,name:document.getElementById("alarmName").value.trim() || "Alarm",tone:document.getElementById("alarmTone").value,days,enabled:true});
+  saveAlarms(); renderAlarms();
+  document.getElementById("alarmNotice").textContent = "Alarm saved. Keep this page open for browser-based triggering.";
+}
+function renderAlarms() {
+  const list=document.getElementById("alarmList");
+  if(!list) return;
+  document.getElementById("alarmCount").textContent=alarms.length+" ALARMS";
+  list.innerHTML="";
+  if(!alarms.length) { list.innerHTML='<p style="color:var(--muted);font-size:12px">No alarms yet. Add one above.</p>'; return; }
+  alarms.sort((a,b)=>a.time.localeCompare(b.time)).forEach(a=>{
+    const row=document.createElement("div"); row.className="alarm-row";
+    const info=document.createElement("div");
+    const time=document.createElement("strong"); time.textContent=a.time;
+    const detail=document.createElement("small"); detail.textContent=a.name+(a.days.length ? " · "+a.days.map(d=>["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d]).join(", ") : " · Once");
+    info.append(time,detail);
+    const actions=document.createElement("div"); actions.className="alarm-actions";
+    const toggle=document.createElement("button"); toggle.textContent=a.enabled?"ON":"OFF"; toggle.setAttribute("aria-label","Toggle alarm"); toggle.onclick=()=>{a.enabled=!a.enabled;saveAlarms();renderAlarms();};
+    const del=document.createElement("button"); del.textContent="✕"; del.setAttribute("aria-label","Delete alarm"); del.onclick=()=>{alarms=alarms.filter(x=>x.id!==a.id);saveAlarms();renderAlarms();};
+    actions.append(toggle,del); row.append(info,actions); list.append(row);
+  });
+}
+function alarmMatches(a,now) {
+  if(!a.enabled || a.time!==String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0")) return false;
+  return !a.days.length || a.days.includes(now.getDay());
+}
+function checkAlarms() {
+  if(activeAlarm) return;
+  const now=new Date(), minuteKey=now.getFullYear()+"-"+now.getMonth()+"-"+now.getDate()+"-"+now.getHours()+"-"+now.getMinutes();
+  if(minuteKey===lastTriggeredMinute) return;
+  const match=alarms.find(a=>alarmMatches(a,now));
+  if(match) { lastTriggeredMinute=minuteKey; activeAlarm=match; showRingingPage(match); }
+}
+function showRingingPage(a) {
+  document.getElementById("ringName").textContent=a.name;
+  document.getElementById("ringingPage").classList.add("show");
+  document.getElementById("ringingPage").style.display="flex";
+  document.getElementById("ringDate").textContent=new Date().toLocaleDateString([], {weekday:"long",day:"numeric",month:"long"});
+  updateRingingTime(); createPetals(); startAlarmSound(a.tone);
+  if(navigator.vibrate) navigator.vibrate([500,250,500,250,900]);
+}
+function updateRingingTime() {
+  if(!activeAlarm) return;
+  document.getElementById("ringTime").textContent=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  document.getElementById("ringDate").textContent=new Date().toLocaleDateString([], {weekday:"long",day:"numeric",month:"long"});
+  alarmTimeout=setTimeout(updateRingingTime,250);
+}
+function createPetals() {
+  const box=document.getElementById("ringPetals"); box.innerHTML="";
+  for(let i=0;i<28;i++) {
+    const p=document.createElement("i"); p.className="petal";
+    p.style.left=Math.random()*100+"%"; p.style.animationDuration=(6+Math.random()*8)+"s";
+    p.style.animationDelay=(-Math.random()*12)+"s"; p.style.setProperty("--drift",(Math.random()*180-90)+"px");
+    p.style.opacity=(.25+Math.random()*.6).toFixed(2); box.appendChild(p);
+  }
+}
+function startAlarmSound(tone) {
+  stopAlarmSound();
+  try {
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    alarmAudioContext=new AC();
+    const play=()=>{
+      if(!activeAlarm || !alarmAudioContext) return;
+      const patterns=tone==="bright"?[880,1174,880]:tone==="pulse"?[660,660,990]:[523,659,784];
+      patterns.forEach((freq,i)=>{
+        const osc=alarmAudioContext.createOscillator(), gain=alarmAudioContext.createGain();
+        osc.frequency.value=freq; osc.type="sine"; gain.gain.setValueAtTime(.0001,alarmAudioContext.currentTime+i*.22);
+        gain.gain.exponentialRampToValueAtTime(.16,alarmAudioContext.currentTime+i*.22+.04);
+        gain.gain.exponentialRampToValueAtTime(.0001,alarmAudioContext.currentTime+i*.22+.32);
+        osc.connect(gain); gain.connect(alarmAudioContext.destination);
+        osc.start(alarmAudioContext.currentTime+i*.22); osc.stop(alarmAudioContext.currentTime+i*.22+.35);
+      });
+    };
+    if(alarmAudioContext.state==="suspended") alarmAudioContext.resume();
+    play(); alarmSoundTimer=setInterval(play,1800);
+  } catch(e) {}
+}
+function stopAlarmSound() {
+  if(alarmSoundTimer) clearInterval(alarmSoundTimer);
+  alarmSoundTimer=null;
+  if(alarmAudioContext) { try { alarmAudioContext.close(); } catch(e) {} }
+  alarmAudioContext=null;
+}
+function closeRingingPage() {
+  clearTimeout(alarmTimeout); stopAlarmSound();
+  if(navigator.vibrate) navigator.vibrate(0);
+  const page=document.getElementById("ringingPage"); page.classList.remove("show"); page.style.display="none";
+  document.getElementById("ringPetals").innerHTML="";
+}
+function snoozeAlarm() {
+  if(!activeAlarm) return;
+  const a=activeAlarm; closeRingingPage(); activeAlarm=null;
+  alarmTimeout=setTimeout(()=>{activeAlarm=a;showRingingPage(a);},5*60*1000);
+}
+function stopAlarm() {
+  if(!activeAlarm) return;
+  const a=activeAlarm; closeRingingPage(); activeAlarm=null;
+  if(!a.days.length) { a.enabled=false; saveAlarms(); renderAlarms(); }
+}
+renderAlarms();
+alarmCheckTimer=setInterval(checkAlarms,1000);
+
+
+/* Show the themed NEON CLOCK intro for exactly 2 seconds */
+window.addEventListener("load", () => {
+  window.setTimeout(() => {
+    const intro = document.getElementById("neonIntro");
+    if(intro) intro.classList.add("hide");
+  }, 2000);
+});
+</script>
+
+</body>
+</html>
